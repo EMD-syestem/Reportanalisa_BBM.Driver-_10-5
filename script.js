@@ -1,820 +1,1108 @@
-/* =========================================================
-   REPORT BBM PER DRIVER
-   DATA DATABASE + FOTO SHEET BIODATA
-========================================================= */
+/* =====================================================
+   KONFIGURASI & STATE
+===================================================== */
+const API_REPORT =
+  "https://script.google.com/macros/s/AKfycbwjtytxeYgaHbdowGoX7FpgBHheFt5jM-jP5N71CUdFgK74PoY68gepkZQx2rvHnRiNUw/exec";
 
-const DRIVER_REPORT_API =
-"https://script.google.com/macros/s/AKfycbwjtytxeYgaHbdowGoX7FpgBHheFt5jM-jP5N71CUdFgK74PoY68gepkZQx2rvHnRiNUw/exec";
+let databaseBBM = [];
+let databaseBiodata = [];
+let chartBBM = null;
+let databaseReportReady = false;
 
-// ==========================================
-// 1. JALANKAN SAAT HALAMAN PERTAMA KALI DIBUKA
-// ==========================================
-document.addEventListener("DOMContentLoaded", () => {
-  const filterMonthInput = document.getElementById("filterMonth");
-  
-  // Set bulan otomatis ke bulan saat ini (Contoh format: 2026-12)
-  if (filterMonthInput && !filterMonthInput.value) {
-    const today = new Date();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const year = today.getFullYear();
-    filterMonthInput.value = `${year}-${month}`;
+/* =====================================================
+   API CALLS
+===================================================== */
+async function ambilDataAPI(action) {
+  const url = `${API_REPORT}?action=${encodeURIComponent(
+    action
+  )}&_=${Date.now()}`;
+  const response = await fetch(url, { method: "GET", cache: "no-store" });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+
+  const result = await response.json();
+  if (Array.isArray(result)) return result;
+  if (result && result.success === true && Array.isArray(result.data))
+    return result.data;
+  if (result && result.success === false) throw new Error(result.message);
+
+  throw new Error("Format respons tidak sesuai");
+}
+
+async function loadDatabaseReport() {
+  databaseReportReady = false;
+  try {
+    const [bbm, biodata] = await Promise.all([
+      ambilDataAPI("getAllData"),
+      ambilDataAPI("readBiodata")
+    ]);
+    databaseBBM = bbm;
+    databaseBiodata = biodata;
+    databaseReportReady = true;
+    return true;
+  } catch (error) {
+    console.error("Gagal load database:", error);
+    alert("Data gagal dimuat.\n\n" + error.message);
+    return false;
+  }
+}
+
+/* =====================================================
+   UTILITIES (Normalisasi & Format)
+===================================================== */
+const normalisasi = (val) =>
+  String(val ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, " ");
+
+const ambilField = (obj, field) => {
+  if (!obj) return "";
+  const key = Object.keys(obj).find(
+    (k) => k.toLowerCase() === field.toLowerCase()
+  );
+  return key ? obj[key] : "";
+};
+
+const escapeHTML = (val) =>
+  String(val ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[
+        c
+      ])
+  );
+
+const angka = (val) => {
+  if (typeof val === "number") return isFinite(val) ? val : 0;
+  let str = String(val ?? "")
+    .trim()
+    .replace(/\s/g, "");
+  if (!str) return 0;
+  if (str.includes(",")) str = str.replace(/\./g, "").replace(",", ".");
+  const num = Number(str);
+  return isFinite(num) ? num : 0;
+};
+
+const normalisasiFoto = (url) => {
+  if (!url) return "";
+  url = String(url).trim();
+  if (url.includes("github.com") && url.includes("/blob/")) {
+    url = url
+      .replace("github.com", "raw.githubusercontent.com")
+      .replace("/blob/", "/");
+  }
+  return url;
+};
+
+const ambilFleetCode = (val) => normalisasi(val).split(/\s+/)[0] || "";
+
+const parseTanggal = (val) => {
+  if (!val) return null;
+  if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+  const text = String(val).trim();
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const ind = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (ind) return new Date(Number(ind[3]), Number(ind[2]) - 1, Number(ind[1]));
+  const d = new Date(text);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+const formatTanggal = (val) => {
+  const d = parseTanggal(val);
+  if (!d) return "-";
+  return `${String(d.getDate()).padStart(2, "0")}/${String(
+    d.getMonth() + 1
+  ).padStart(2, "0")}/${d.getFullYear()}`;
+};
+
+/* =====================================================
+   LOGIKA FILTER & RENDER
+===================================================== */
+function filterDataKendaraan() {
+  const nopol = normalisasi(document.getElementById("nopol")?.value);
+  const fleet = ambilFleetCode(nopol);
+  const t1 = document.getElementById("tanggal1")?.value;
+  const t2 = document.getElementById("tanggal2")?.value;
+
+  if (!nopol || !t1 || !t2) return [];
+  const mulai = parseTanggal(t1);
+  const selesai = parseTanggal(t2);
+  if (!mulai || !selesai) return [];
+
+  mulai.setHours(0, 0, 0, 0);
+  selesai.setHours(23, 59, 59, 999);
+
+  return databaseBBM.filter((row) => {
+    const kendaraan = normalisasi(ambilField(row, "KRP-Nopol"));
+    const cocok = kendaraan === nopol || ambilFleetCode(kendaraan) === fleet;
+    if (!cocok) return false;
+    const tgl = parseTanggal(ambilField(row, "Date"));
+    return tgl && tgl >= mulai && tgl <= selesai;
+  });
+}
+
+function cariBiodataKendaraan(nopol) {
+  const fleet = ambilFleetCode(nopol);
+  return (
+    databaseBiodata.find((item) => ambilFleetCode(item.fleetCode) === fleet) ||
+    {}
+  );
+}
+
+function ambilSemuaDriverKendaraan(nopol) {
+  const fleet = ambilFleetCode(nopol);
+  return databaseBiodata.filter(
+    (bio) => ambilFleetCode(bio.fleetCode) === fleet
+  );
+}
+
+function hitungTotalBBMDriver(nama, dataBBM) {
+  const n = normalisasi(nama);
+  return dataBBM
+    .filter((row) => normalisasi(ambilField(row, "Driver")) === n)
+    .reduce((sum, row) => sum + angka(ambilField(row, "QTY (L)")), 0);
+}
+
+function isiFotoDriver(elementId, foto, nama) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const url = normalisasiFoto(foto);
+  if (url) {
+    el.innerHTML = `<img src="${escapeHTML(url)}" alt="${escapeHTML(
+      nama
+    )}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>No Photo</span>';">`;
+  } else {
+    el.innerHTML = `<span>No Photo</span>`;
+  }
+}
+
+function isiKontainerDriver(index, driver) {
+  const bio = driver?.biodata || {};
+  isiFotoDriver(
+    `driverPhoto${index}`,
+    bio.photoDriver || "",
+    driver?.nama || ""
+  );
+  document.getElementById(`driverName${index}`).textContent =
+    driver?.nama || "Nama Driver";
+  document.getElementById(`driverDept${index}`).textContent =
+    bio.departement || "Departement";
+  document.getElementById(`driverLokasi${index}`).textContent =
+    bio.lokasi || "Lokasi";
+  document.getElementById(`driverBBM${index}`).textContent = driver
+    ? `BBM: ${driver.totalBBM.toFixed(2)} L`
+    : "Total BBM";
+  document.getElementById(`driverSchedule${index}`).textContent = driver
+    ? bio.scedul || "-"
+    : "Schedule";
+}
+
+function tampilkanDriver(nopol, dataBBM) {
+  const drivers = ambilSemuaDriverKendaraan(nopol);
+  if (!drivers.length) {
+    for (let i = 1; i <= 3; i++) isiKontainerDriver(i, null);
+    return;
   }
 
-  // Panggil fungsi load dengan parameter 'true' (menandakan ini load pertama)
-  // Beri jeda sedikit agar transisi loading terlihat halus
-  setTimeout(() => {
-    loadDriverReport(true); 
-  }, 800);
+  const list = drivers
+    .map((bio) => {
+      const nama = String(bio.namaDriver || "").trim();
+      return {
+        nama,
+        biodata: bio,
+        totalBBM: hitungTotalBBMDriver(nama, dataBBM)
+      };
+    })
+    .sort((a, b) => b.totalBBM - a.totalBBM);
+
+  for (let i = 1; i <= 3; i++) isiKontainerDriver(i, list[i - 1] || null);
+}
+
+function tampilkanKendaraan(nopol) {
+  const panel = document.getElementById("vehiclePanel");
+  const foto = normalisasiFoto(cariBiodataKendaraan(nopol).photoKendaraan);
+  panel.innerHTML = foto
+    ? `<img src="${escapeHTML(
+        foto
+      )}" alt="Kendaraan" onerror="this.parentElement.innerHTML='<span>No Image</span>'">`
+    : `<span>Foto tidak tersedia</span>`;
+}
+
+function tampilkanTabelBBM(data) {
+  const tbody = document.getElementById("reportBody");
+  if (!data || !data.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">Tidak ada data pada periode ini.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data
+    .map(
+      (row) => `
+    <tr>
+      <td>${escapeHTML(formatTanggal(ambilField(row, "Date")))}</td>
+      <td>${escapeHTML(ambilField(row, "Fungsi") || "-")}</td>
+      <td>${escapeHTML(ambilField(row, "WKP") || "-")}</td>
+      <td>${escapeHTML(ambilField(row, "Driver") || "-")}</td>
+      <td style="font-weight: 600; color: var(--cyan-glow);">${angka(
+        ambilField(row, "QTY (L)")
+      ).toFixed(2)}</td>
+      <td>${escapeHTML(ambilField(row, "Real perjalanan") || 0)}</td>
+    </tr>
+  `
+    )
+    .join("");
+}
+
+function tampilkanGrafikBBM(data) {
+  const canvas = document.getElementById("bbmChart");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  const rekap = {};
+  data.forEach((row) => {
+    const tgl = formatTanggal(ambilField(row, "Date"));
+    rekap[tgl] = (rekap[tgl] || 0) + angka(ambilField(row, "QTY (L)"));
+  });
+
+  const labels = Object.keys(rekap).sort((a, b) => {
+    const [da, ma, ya] = a.split("/");
+    const [db, mb, yb] = b.split("/");
+    return new Date(ya, ma - 1, da) - new Date(yb, mb - 1, db);
+  });
+
+  const values = labels.map((t) => rekap[t]);
+
+  if (chartBBM) chartBBM.destroy();
+
+  // Konfigurasi Chart dengan tema kaca tebal
+  Chart.defaults.color = "#8eb6ce";
+  Chart.defaults.font.family = "Roboto";
+
+  // Membuat efek Gradient untuk area di bawah garis
+  const ctx = canvas.getContext("2d");
+  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, "rgba(76, 215, 255, 0.5)"); // Warna atas (transparan)
+  gradient.addColorStop(1, "rgba(76, 215, 255, 0.0)"); // Warna bawah (hilang)
+
+  chartBBM = new Chart(canvas, {
+    type: "line", // Tipe Grafik Garis
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: "Liter",
+          data: values,
+          borderColor: "#4cd7ff", // Warna garis
+          borderWidth: 3, // Ketebalan garis
+          backgroundColor: gradient, // Isi area di bawah garis
+          fill: true, // Mengaktifkan isi area
+          tension: 0.4, // Membuat garis melengkung halus
+          pointBackgroundColor: "#4cd7ff", // Warna titik
+          pointBorderColor: "#fff", // Warna batas titik
+          pointBorderWidth: 2, // Ketebalan batas titik
+          pointRadius: 4, // Ukuran titik
+          pointHoverRadius: 6 // Ukuran titik saat di-hover
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: "#e8f8ff", font: { size: 11, weight: "bold" } }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: "#8eb6ce", font: { size: 10 } },
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: "#8eb6ce", font: { size: 10 } },
+          grid: { color: "rgba(255,255,255,0.05)" }
+        }
+      }
+    }
+  });
+}
+
+/* =====================================================
+   KONTROL UTAMA
+===================================================== */
+function resetDashboard() {
+  for (let i = 1; i <= 3; i++) isiKontainerDriver(i, null);
+  document.getElementById("vehiclePanel").innerHTML =
+    "<span>Photo Kendaraan</span>";
+  document.getElementById(
+    "reportBody"
+  ).innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">Pilih kendaraan dan periode, lalu tekan Cari.</td></tr>`;
+  if (chartBBM) {
+    chartBBM.destroy();
+    chartBBM = null;
+  }
+}
+
+function muatDashboard() {
+  const nopol = document.getElementById("nopol")?.value;
+  const t1 = document.getElementById("tanggal1")?.value;
+  const t2 = document.getElementById("tanggal2")?.value;
+
+  if (!nopol || !t1 || !t2) {
+    alert("Harap lengkapi kendaraan dan tanggal.");
+    return;
+  }
+
+  const data = filterDataKendaraan();
+  tampilkanDriver(nopol, data);
+  tampilkanKendaraan(nopol);
+  tampilkanTabelBBM(data);
+  tampilkanGrafikBBM(data);
+}
+
+function cariData() {
+  if (!databaseReportReady) {
+    alert("Data belum siap, harap tunggu.");
+    return;
+  }
+  muatDashboard();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  resetDashboard();
+  await loadDatabaseReport();
 });
 
-// ==========================================
-// 2. FUNGSI UTAMA LOAD DATA
-// ==========================================
-function loadDriverReport(isInitialLoad = false) {
 
-  const selectedMonth = document.getElementById("filterMonth")?.value || "";
-  const body = document.getElementById("driverReportBody");
-  const filterOverlay = document.getElementById("filterLoadingOverlay");
-  const initialLoader = document.getElementById("initialReportLoader");
 
-  if (!body) return;
+/* =========================================================
+   DOWNLOAD EXCEL - DASHBOARD BBM 1 SHEET
+   Layout 3 panel mengikuti dashboard CodePen
+   FIX: Tidak ada merge cells yang bertumpuk
+   FIX: Konversi tanggal ISO ke tanggal lokal Indonesia
+========================================================= */
 
-  // Jika BUKAN load pertama (berarti user ganti filter bulan), tampilkan loading overlay
-  if (!isInitialLoad && filterOverlay) {
-    filterOverlay.style.display = "flex";
+async function downloadExcel() {
+
+  // =====================================================
+  // 1. VALIDASI
+  // =====================================================
+
+  if (typeof ExcelJS === "undefined") {
+    alert("Library ExcelJS belum dimuat.");
+    return;
   }
 
-  body.innerHTML = `
-    <tr>
-      <td colspan="5">Memuat data transaksi dan foto driver...</td>
-    </tr>
-  `;
-
-  // Helper functions (Normalisasi, Tanggal, Liter, HTML) tetap sama
-  function normalizeName(name) {
-    return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+  if (!databaseReportReady) {
+    alert("Database belum siap.");
+    return;
   }
 
-  function getDateKey(value) {
-    if (!value) return "";
-    const str = String(value).trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.substring(0, 10);
-    const indo = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (indo) {
-      return indo[3] + "-" + String(indo[2]).padStart(2, "0") + "-" + String(indo[1]).padStart(2, "0");
-    }
-    const date = new Date(value);
-    if (isNaN(date.getTime())) return "";
-    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  const nopol = document.getElementById("nopol")?.value || "";
+  const tanggal1 = document.getElementById("tanggal1")?.value || "";
+  const tanggal2 = document.getElementById("tanggal2")?.value || "";
+
+  if (!nopol || !tanggal1 || !tanggal2) {
+    alert("Pilih kendaraan dan periode terlebih dahulu.");
+    return;
   }
 
-  function formatTanggal(dateKey) {
-    const [year, month, day] = dateKey.split("-");
-    return `${day}/${month}/${year}`;
+  if (typeof filterDataKendaraan !== "function") {
+    alert("Fungsi filterDataKendaraan tidak ditemukan.");
+    return;
   }
 
-  function parseLiter(value) {
-    if (typeof value === "number") return isFinite(value) ? value : 0;
-    let str = String(value || "0").trim();
-    if (str.includes(",")) str = str.replace(/\./g, "").replace(",", ".");
-    const number = parseFloat(str);
-    return isFinite(number) ? number : 0;
+  const data = filterDataKendaraan();
+
+  if (!Array.isArray(data) || data.length === 0) {
+    alert("Tidak ada data pada kendaraan dan periode tersebut.");
+    return;
   }
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char]);
-  }
+  // =====================================================
+  // HELPER KONVERSI TANGGAL UNTUK EXCEL
+  // =====================================================
 
-  // ==========================================
-  // FETCH DATA
-  // ==========================================
-  Promise.all([
-    fetch(DRIVER_REPORT_API + "?action=getAllData").then(response => {
-      if (!response.ok) throw new Error("Gagal mengambil Database");
-      return response.json();
-    }),
-    fetch(DRIVER_REPORT_API + "?action=readBiodata").then(response => {
-      if (!response.ok) throw new Error("Gagal mengambil Biodata");
-      return response.json();
-    })
-  ])
-  .then(([transactionData, biodataResponse]) => {
+  function konversiTanggalExcel(nilai) {
 
-    if (!Array.isArray(transactionData)) throw new Error("Format data transaksi tidak valid");
-    if (!biodataResponse.success || !Array.isArray(biodataResponse.data)) throw new Error("Data Biodata tidak valid");
+    if (!nilai) return null;
 
-    const photoMap = {};
-    biodataResponse.data.forEach(person => {
-      const nama = normalizeName(person.namaDriver);
-      if (nama) photoMap[nama] = person.photoDriver || "";
-    });
+    // Jika sudah berupa Date
+    if (nilai instanceof Date) {
 
-    const filteredData = transactionData.filter(row => {
-      const dateKey = getDateKey(row["Date"]);
-      if (!dateKey) return false;
-      if (selectedMonth && dateKey.substring(0, 7) !== selectedMonth) return false;
-      return true;
-    });
+      if (isNaN(nilai.getTime())) return null;
 
-    if (filteredData.length === 0) {
-      body.innerHTML = `<tr><td colspan="5">Tidak ada data pada bulan yang dipilih</td></tr>`;
-      return; // Keluar dari fungsi, biarkan finally yang menutup loading
+      return new Date(
+        nilai.getUTCFullYear(),
+        nilai.getUTCMonth(),
+        nilai.getUTCDate()
+      );
     }
 
-    const driverMap = {};
-    filteredData.forEach(row => {
-      const driver = String(row["Driver"] || "-").trim();
-      const driverKey = normalizeName(driver);
-      const tanggal = getDateKey(row["Date"]);
-      const nopol = row["KRP-Nopol"] || row["KRP Nopol"] || row["Nopol"] || row["No Polisi"] || row["Inisial Kendaraan"] || "-";
-      const liter = parseLiter(row["QTY (L)"]);
+    const teks = String(nilai).trim();
 
-      if (!driverMap[driverKey]) {
-        driverMap[driverKey] = { nama: driver, tanggal: {}, total: 0 };
+    // Format ISO: 2026-11-01T17:00:00.000Z
+    if (teks.includes("T")) {
+
+      const tanggal = new Date(teks);
+
+      if (!isNaN(tanggal.getTime())) {
+
+        return new Date(
+          tanggal.getUTCFullYear(),
+          tanggal.getUTCMonth(),
+          tanggal.getUTCDate() + 1
+        );
       }
-      if (!driverMap[driverKey].tanggal[tanggal]) driverMap[driverKey].tanggal[tanggal] = {};
-      if (!driverMap[driverKey].tanggal[tanggal][nopol]) driverMap[driverKey].tanggal[tanggal][nopol] = 0;
-
-      driverMap[driverKey].tanggal[tanggal][nopol] += liter;
-      driverMap[driverKey].total += liter;
-    });
-
-    let html = "";
-    const drivers = Object.keys(driverMap).sort((a, b) => driverMap[a].nama.localeCompare(driverMap[b].nama, "id"));
-
-    drivers.forEach(driverKey => {
-      const driver = driverMap[driverKey];
-      const photo = photoMap[driverKey] || "https://i.postimg.cc/NMRDPgT5/GS-dispacer.jpg";
-
-      let tanggalHTML = "";
-      let kendaraanHTML = "";
-      const tanggalList = Object.keys(driver.tanggal).sort();
-
-      tanggalList.forEach(tanggal => {
-        const kendaraan = driver.tanggal[tanggal];
-        Object.keys(kendaraan).sort().forEach(nopol => {
-          const liter = kendaraan[nopol];
-          tanggalHTML += `<div class="driver-report-item">${formatTanggal(tanggal)}</div>`;
-          kendaraanHTML += `<div class="driver-report-item"><span>${escapeHTML(nopol)}</span><strong>${liter.toFixed(2)} L</strong></div>`;
-        });
-      });
-
-      html += `
-        <tr>
-          <td><img src="${escapeHTML(photo)}" class="driver-report-photo" alt="Foto ${escapeHTML(driver.nama)}" loading="lazy" onerror="this.onerror=null;this.src='https://i.postimg.cc/NMRDPgT5/GS-dispacer.jpg';"></td>
-          <td><span class="driver-report-name">${escapeHTML(driver.nama)}</span></td>
-          <td><div class="driver-report-stack">${tanggalHTML}</div></td>
-          <td><div class="driver-report-stack">${kendaraanHTML}</div></td>
-          <td><strong class="driver-report-total">${driver.total.toFixed(2)} L</strong></td>
-        </tr>
-      `;
-    });
-
-    body.innerHTML = html;
-    console.log("✅ Driver Report berhasil dimuat:", drivers.length, "driver");
-  })
-  .catch(error => {
-    console.error("❌ Driver Report Error:", error);
-    body.innerHTML = `<tr><td colspan="5">Gagal memuat report: ${escapeHTML(error.message)}</td></tr>`;
-  })
-  .finally(() => {
-    // SELALU jalankan ini di akhir, baik sukses maupun gagal
-    // 1. Hilangkan Initial Loader (dengan efek fade out)
-    if (initialLoader) {
-      initialLoader.style.opacity = "0";
-      initialLoader.style.visibility = "hidden";
-      setTimeout(() => { initialLoader.style.display = "none"; }, 500);
     }
-    
-    // 2. Hilangkan Filter Loading Overlay
-    if (filterOverlay) {
-      filterOverlay.style.display = "none";
+
+    // Format YYYY-MM-DD
+    const cocok = teks.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (cocok) {
+
+      return new Date(
+        Number(cocok[1]),
+        Number(cocok[2]) - 1,
+        Number(cocok[3])
+      );
     }
-  });
-}
 
-/* =========================================================
-   FILTER PENCARIAN NAMA DRIVER
-========================================================= */
+    // Format DD/MM/YYYY
+    const cocokIndonesia = teks.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
 
-function filterDriverReport() {
+    if (cocokIndonesia) {
 
-  const searchInput = document.getElementById("searchDriver");
+      return new Date(
+        Number(cocokIndonesia[3]),
+        Number(cocokIndonesia[2]) - 1,
+        Number(cocokIndonesia[1])
+      );
+    }
 
-  const tableBody = document.getElementById("driverReportBody");
-
-  if (!searchInput || !tableBody) return;
-
-  const keyword = searchInput.value
-    .toLowerCase()
-    .trim();
-
-  const rows = tableBody.querySelectorAll("tr");
-
-  let visibleCount = 0;
-
-  rows.forEach(row => {
-
-    const cells = row.querySelectorAll("td");
-
-    // Lewati baris pesan / loading
-    if (cells.length < 5) return;
-
-    const driverName = cells[1].innerText
-      .toLowerCase()
-      .trim();
-
-    const match = driverName.includes(keyword);
-
-    row.style.display = match ? "" : "none";
-
-    if (match) visibleCount++;
-
-  });
-
-  // Tampilkan pesan jika tidak ada hasil
-  let noResult = document.getElementById("driverSearchNoResult");
-
-  if (!noResult) {
-
-    noResult = document.createElement("tr");
-
-    noResult.id = "driverSearchNoResult";
-
-    noResult.innerHTML = `
-      <td colspan="5" style="
-        text-align:center;
-        padding:20px;
-        color:#00cfff;
-        font-weight:bold;
-      ">
-        Nama driver tidak ditemukan.
-      </td>
-    `;
-
-    tableBody.appendChild(noResult);
-
+    return nilai;
   }
 
-  noResult.style.display =
-    keyword && visibleCount === 0 ? "" : "none";
-
-}
-
-
-/* =========================================================
-   RESET PENCARIAN DRIVER
-========================================================= */
-
-function clearDriverSearch() {
-
-  const searchInput = document.getElementById("searchDriver");
-
-  if (!searchInput) return;
-
-  searchInput.value = "";
-
-  filterDriverReport();
-
-}
-
-/* =========================================================
-   DOWNLOAD REPORT BBM PER DRIVER
-   EXCELJS + FOTO DRIVER
-========================================================= */
-
-async function downloadExcel(withPhoto = true) {
-
-  const table = document.getElementById("driverReportTable");
-
-  if (!table) {
-    alert("Tabel Report Driver tidak ditemukan!");
-    return;
-  }
-
-  const rows = table.querySelectorAll("tbody tr");
-
-  if (!rows.length || !rows[0].querySelector("img") &&
-      rows[0].innerText.includes("Tidak ada data")) {
-    alert("Tidak ada data untuk di-download!");
-    return;
-  }
-
-  const monthValue =
-    document.getElementById("filterMonth")?.value || "Semua_Bulan";
-
-  const monthName = monthValue.replace("-", "_");
-
-  const button = event?.currentTarget;
+  const tombol = document.querySelector(".download-btn");
+  const teksTombol = tombol?.textContent || "Download to Excel";
 
   try {
 
-    if (button) {
-      button.disabled = true;
-      button.dataset.oldText = button.innerText;
-      button.innerText = "⏳ Membuat Excel...";
+    if (tombol) {
+      tombol.disabled = true;
+      tombol.textContent = "Membuat Excel...";
     }
 
-    // ==========================================
-    // BUAT WORKBOOK
-    // ==========================================
+    console.log("Mulai membuat Excel:", data.length, "record");
+
+    // =====================================================
+    // 2. WORKBOOK
+    // =====================================================
 
     const workbook = new ExcelJS.Workbook();
 
-    workbook.creator = "General Service Pertamina Jambi";
-    workbook.subject = "Report BBM Per Driver";
-    workbook.title = "Report BBM Per Driver";
+    workbook.creator = "Fuel Efficiency Monitoring System";
+    workbook.subject = "Report Analisa BBM Kendaraan";
+    workbook.title = "Report Analisa BBM Kendaraan";
     workbook.created = new Date();
 
-    const worksheet = workbook.addWorksheet("Report BBM Driver");
+    const ws = workbook.addWorksheet("Dashboard BBM");
 
-    worksheet.columns = [
-      { header: "Photo Driver", key: "photo", width: 16 },
-      { header: "Nama Driver", key: "nama", width: 28 },
-      { header: "Tanggal", key: "tanggal", width: 25 },
-      { header: "KRP Nopol", key: "nopol", width: 35 },
-      { header: "Total (L)", key: "total", width: 18 }
+    ws.views = [{
+      state: "frozen",
+      ySplit: 7,
+      showGridLines: false
+    }];
+
+    ws.properties.defaultRowHeight = 22;
+
+    // =====================================================
+    // 3. WARNA
+    // =====================================================
+
+    const warna = {
+      background: "071321",
+      panel: "102B43",
+      panel2: "153B56",
+      cell: "0B2033",
+      cyan: "4CD7FF",
+      putih: "E8F8FF",
+      biru: "087EAA",
+      border: "26718F"
+    };
+
+    // =====================================================
+    // 4. LEBAR KOLOM
+    // =====================================================
+
+    const widths = [
+      13, 13, 13, 13, 13, 13, 13,
+      12, 12, 12, 12, 12, 12, 12, 12, 12,
+      15, 20, 17, 22, 13, 20
     ];
 
-    // ==========================================
-    // JUDUL REPORT
-    // ==========================================
+    widths.forEach((width, index) => {
+      ws.getColumn(index + 1).width = width;
+    });
 
-    worksheet.mergeCells("A1:E1");
+    // =====================================================
+    // 5. HELPER STYLE
+    // =====================================================
 
-    worksheet.getCell("A1").value =
-      "FUEL EFFICIENCY MONITORING SYSTEM";
-
-    worksheet.getCell("A1").font = {
-      name: "Arial",
-      size: 16,
-      bold: true,
-      color: { argb: "FFFFFFFF" }
-    };
-
-    worksheet.getCell("A1").alignment = {
-      horizontal: "center",
-      vertical: "middle"
-    };
-
-    worksheet.getCell("A1").fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "063B63" }
-    };
-
-    worksheet.getRow(1).height = 32;
-
-    worksheet.mergeCells("A2:E2");
-
-    worksheet.getCell("A2").value =
-      "REPORT BBM PER DRIVER | PERIODE: " + monthValue;
-
-    worksheet.getCell("A2").font = {
-      name: "Arial",
-      size: 11,
-      bold: true,
-      color: { argb: "FF007FAE" }
-    };
-
-    worksheet.getCell("A2").alignment = {
-      horizontal: "center",
-      vertical: "middle"
-    };
-
-    worksheet.getRow(2).height = 24;
-
-    // ==========================================
-    // HEADER TABEL
-    // ==========================================
-
-    const headerRow = worksheet.getRow(4);
-
-    headerRow.values = [
-      "Photo Driver",
-      "Nama Driver",
-      "Tanggal",
-      "KRP Nopol",
-      "Total (L)"
-    ];
-
-    headerRow.height = 28;
-
-    headerRow.eachCell(cell => {
-
-      cell.font = {
-        name: "Arial",
-        size: 11,
-        bold: true,
-        color: { argb: "FFFFFFFF" }
-      };
+    function isiWarna(cell, fill, fontColor = warna.putih, bold = false, size = 10) {
 
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "0878AC" }
+        fgColor: { argb: fill }
+      };
+
+      cell.font = {
+        name: "Roboto",
+        size,
+        bold,
+        color: { argb: fontColor }
       };
 
       cell.alignment = {
+        vertical: "middle",
         horizontal: "center",
-        vertical: "middle"
+        wrapText: true
       };
 
       cell.border = {
-        top: { style: "thin", color: { argb: "FFFFFFFF" } },
-        bottom: { style: "thin", color: { argb: "FFFFFFFF" } },
-        left: { style: "thin", color: { argb: "FFFFFFFF" } },
-        right: { style: "thin", color: { argb: "FFFFFFFF" } }
+        top: { style: "thin", color: { argb: warna.border } },
+        bottom: { style: "thin", color: { argb: warna.border } },
+        left: { style: "thin", color: { argb: warna.border } },
+        right: { style: "thin", color: { argb: warna.border } }
       };
+    }
 
-    });
+    // Background
+    const jumlahBaris = Math.max(data.length + 12, 32);
 
-    // ==========================================
-// HELPER AMBIL TEKS TABEL TANPA DUPLIKAT
-// ==========================================
-
-function getCellText(cell) {
-
-  // Ambil teks langsung dari isi cell
-  // innerText sudah mencakup teks elemen anak
-
-  return (cell.innerText || "")
-    .replace(/\r/g, "")
-    .split("\n")
-    .map(text => text.trim())
-    .filter(Boolean)
-    .filter((text, index, arr) => arr.indexOf(text) === index)
-    .join("\n");
-
-}
-   // ==========================================
-// HELPER KONVERSI FOTO KE BASE64
-// KHUSUS GITHUB + URL GAMBAR LAIN
-// ==========================================
-
-async function getImageBase64(url) {
-
-  try {
-
-    if (!url) return null;
-
-    let imageURL = url;
-
-    // --------------------------------------
-    // UBAH URL GITHUB BLOB MENJADI RAW
-    // --------------------------------------
-
-    if (imageURL.includes("github.com") &&
-        imageURL.includes("/blob/")) {
-
-      const parsedURL = new URL(imageURL);
-      const parts = parsedURL.pathname.split("/").filter(Boolean);
-
-      if (parts.length >= 5 && parts[2] === "blob") {
-
-        const owner = parts[0];
-        const repo = parts[1];
-        const branch = parts[3];
-        const filePath = parts.slice(4).join("/");
-
-        imageURL =
-          `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
-
+    for (let r = 1; r <= jumlahBaris; r++) {
+      for (let c = 1; c <= 22; c++) {
+        ws.getCell(r, c).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: warna.background }
+        };
       }
-
     }
 
-    console.log("Mengambil foto:", imageURL);
+    // =====================================================
+    // 6. HEADER UTAMA
+    // =====================================================
 
-    // --------------------------------------
-    // AMBIL FILE GAMBAR
-    // --------------------------------------
+    ws.mergeCells("A1:V2");
 
-    const response = await fetch(imageURL, {
-      method: "GET",
-      mode: "cors",
-      cache: "no-cache"
-    });
+    const header = ws.getCell("A1");
 
-    if (!response.ok) {
-      throw new Error(
-        "HTTP Error: " + response.status
-      );
-    }
+    header.value = "REPORT ANALISA BBM KENDARAAN SCHEDULE 10:5";
 
-    const blob = await response.blob();
-
-    // --------------------------------------
-    // TENTUKAN FORMAT GAMBAR
-    // EXCELJS MENDUKUNG PNG DAN JPEG
-    // --------------------------------------
-
-    let extension = "";
-
-    if (blob.type.includes("png")) {
-
-      extension = "png";
-
-    } else if (
-      blob.type.includes("jpeg") ||
-      blob.type.includes("jpg")
-    ) {
-
-      extension = "jpeg";
-
-    } else {
-
-      const path = new URL(imageURL).pathname.toLowerCase();
-
-      if (path.endsWith(".png")) {
-        extension = "png";
-      } else if (
-        path.endsWith(".jpg") ||
-        path.endsWith(".jpeg")
-      ) {
-        extension = "jpeg";
-      } else {
-        throw new Error(
-          "Format foto tidak didukung: " + blob.type
-        );
-      }
-
-    }
-
-    // --------------------------------------
-    // KONVERSI BLOB KE BASE64
-    // --------------------------------------
-
-    const dataURL = await new Promise((resolve, reject) => {
-
-      const reader = new FileReader();
-
-      reader.onload = () => resolve(reader.result);
-
-      reader.onerror = () => reject(
-        new Error("Gagal membaca file gambar")
-      );
-
-      reader.readAsDataURL(blob);
-
-    });
-
-    return {
-      base64: dataURL,
-      extension: extension
+    header.font = {
+      name: "Roboto",
+      size: 19,
+      bold: true,
+      color: { argb: "FFFFFF" }
     };
 
-  } catch (error) {
+    header.alignment = {
+      vertical: "middle",
+      horizontal: "center"
+    };
 
-    console.error(
-      "Foto gagal diproses:",
-      url,
-      error.message || error
+    header.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "123B59" }
+    };
+
+    ws.getRow(1).height = 30;
+    ws.getRow(2).height = 22;
+
+    // =====================================================
+    // 7. JUDUL PANEL
+    // =====================================================
+
+    ws.mergeCells("A4:G4");
+    ws.mergeCells("H4:P4");
+    ws.mergeCells("Q4:V4");
+
+    ws.getCell("A4").value = "IDENTITAS DRIVER";
+    ws.getCell("H4").value = "ANALISA KENDARAAN";
+    ws.getCell("Q4").value = "DATA BBM KENDARAAN";
+
+    ["A4", "H4", "Q4"].forEach(address => {
+      isiWarna(
+        ws.getCell(address),
+        warna.panel2,
+        warna.cyan,
+        true,
+        12
+      );
+    });
+
+    ws.getRow(4).height = 30;
+
+    // =====================================================
+    // 8. HELPER FOTO
+    // Mengambil foto dari elemen dashboard
+    // =====================================================
+
+    function cariSumberFoto(element) {
+
+      if (!element) return "";
+
+      const img = element.matches?.("img")
+        ? element
+        : element.querySelector?.("img");
+
+      if (img) {
+        return img.currentSrc || img.src || "";
+      }
+
+      const background = getComputedStyle(element).backgroundImage;
+
+      if (background && background !== "none") {
+        const match = background.match(/url\(["']?(.*?)["']?\)/);
+        if (match) return match[1];
+      }
+
+      return "";
+    }
+
+    async function masukkanFoto(src, col1, row1, col2, row2) {
+
+      if (!src) return false;
+
+      try {
+
+        const response = await fetch(src, {
+          mode: "cors",
+          cache: "force-cache"
+        });
+
+        if (!response.ok) {
+          throw new Error("Foto gagal diakses: " + response.status);
+        }
+
+        const blob = await response.blob();
+
+        if (!blob.type.startsWith("image/")) {
+          throw new Error("File bukan gambar.");
+        }
+
+        const base64 = await new Promise((resolve, reject) => {
+
+          const reader = new FileReader();
+
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+
+          reader.readAsDataURL(blob);
+
+        });
+
+        const extension = blob.type.includes("png")
+          ? "png"
+          : blob.type.includes("gif")
+            ? "gif"
+            : "jpeg";
+
+        const imageId = workbook.addImage({
+          base64,
+          extension
+        });
+
+        ws.addImage(imageId, {
+          tl: { col: col1, row: row1 },
+          br: { col: col2, row: row2 },
+          editAs: "oneCell"
+        });
+
+        return true;
+
+      } catch (error) {
+
+        console.warn("Foto tidak berhasil dimasukkan:", src, error);
+        return false;
+
+      }
+    }
+
+    // =====================================================
+    // 9. KARTU DRIVER
+    // Sumber data: elemen dashboard yang sedang tampil
+    // =====================================================
+
+    const barisDriver = [5, 13, 21];
+
+    for (let i = 0; i < 3; i++) {
+
+      const nomor = i + 1;
+      const r = barisDriver[i];
+
+      const fotoElement = document.getElementById("driverPhoto" + nomor);
+
+      const nama = document.getElementById("driverName" + nomor)?.textContent?.trim() || "Nama Driver";
+
+      const departemen = document.getElementById("driverDept" + nomor)?.textContent?.trim() || "Departement";
+
+      const lokasi = document.getElementById("driverLokasi" + nomor)?.textContent?.trim() || "Lokasi";
+
+      const totalBBM = document.getElementById("driverBBM" + nomor)?.textContent?.trim() || "Total BBM";
+
+      const schedule = document.getElementById("driverSchedule" + nomor)?.textContent?.trim() || "Schedule";
+
+      // PENTING:
+      // Tidak ada merge seluruh kartu.
+      // Setiap area merge berdiri sendiri.
+
+      // Foto
+      ws.mergeCells(`A${r}:B${r + 5}`);
+
+      // Nama
+      ws.mergeCells(`C${r}:G${r + 1}`);
+
+      // Departemen
+      ws.mergeCells(`C${r + 2}:G${r + 3}`);
+
+      // Lokasi
+      ws.mergeCells(`C${r + 4}:G${r + 5}`);
+
+      // Total BBM
+      ws.mergeCells(`C${r + 6}:D${r + 7}`);
+
+      // Schedule
+      ws.mergeCells(`E${r + 6}:G${r + 7}`);
+
+      const informasi = [
+        [`C${r}`, nama],
+        [`C${r + 2}`, departemen],
+        [`C${r + 4}`, lokasi],
+        [`C${r + 6}`, totalBBM],
+        [`E${r + 6}`, schedule]
+      ];
+
+      informasi.forEach(([address, value]) => {
+
+        isiWarna(
+          ws.getCell(address),
+          warna.cell,
+          warna.putih,
+          true,
+          10
+        );
+
+        ws.getCell(address).value = value;
+
+      });
+
+      ["C" + (r + 6), "E" + (r + 6)].forEach(address => {
+
+        ws.getCell(address).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: warna.panel2 }
+        };
+
+        ws.getCell(address).font = {
+          name: "Roboto",
+          size: 10,
+          bold: true,
+          color: { argb: warna.cyan }
+        };
+
+      });
+
+      // Foto driver dari DOM
+      await masukkanFoto(
+        cariSumberFoto(fotoElement),
+        0, r - 1,
+        2, r + 5
+      );
+
+      for (let j = r; j <= r + 7; j++) {
+        ws.getRow(j).height = 24;
+      }
+
+    }
+
+    // =====================================================
+    // 10. FILTER KENDARAAN DAN PERIODE
+    // =====================================================
+
+    ws.mergeCells("H5:P5");
+    ws.mergeCells("H6:P6");
+
+    ws.getCell("H5").value = "KRP-NOPOL : " + nopol;
+
+    ws.getCell("H6").value =
+      "PERIODE : " +
+      tanggal1 +
+      " s/d " +
+      tanggal2;
+
+    ["H5", "H6"].forEach(address => {
+
+      isiWarna(
+        ws.getCell(address),
+        warna.panel2,
+        warna.putih,
+        true,
+        11
+      );
+
+    });
+
+    // =====================================================
+    // 11. FOTO KENDARAAN
+    // Tidak menggunakan mergeCells
+    // =====================================================
+
+    for (let r = 8; r <= 14; r++) {
+      for (let c = 8; c <= 16; c++) {
+        isiWarna(
+          ws.getCell(r, c),
+          warna.panel
+        );
+      }
+    }
+
+    const vehiclePanel = document.getElementById("vehiclePanel");
+
+    await masukkanFoto(
+      cariSumberFoto(vehiclePanel),
+      7, 7,
+      16, 14
     );
 
-    return null;
+    // =====================================================
+    // 12. GRAFIK BBM
+    // =====================================================
 
-  }
+    ws.mergeCells("H16:P16");
 
-}
-    
-    // ==========================================
-    // DATA TABEL
-    // ==========================================
+    ws.getCell("H16").value = "GRAFIK PEMAKAIAN BBM";
 
-    let excelRow = 5;
-    let totalLiter = 0;
-    let successPhoto = 0;
-    let failedPhoto = 0;
+    isiWarna(
+      ws.getCell("H16"),
+      warna.panel2,
+      warna.cyan,
+      true,
+      12
+    );
 
-    // Ambil kata kunci pencarian nama driver
-    const searchKeyword = (
-      document.getElementById("searchDriver")?.value || ""
-    ).toLowerCase().trim();
+    const canvas = document.getElementById("bbmChart");
 
-    for (const tr of rows) {
+    if (canvas && canvas.width > 0 && canvas.height > 0) {
 
-      // Lewati baris yang sedang disembunyikan oleh filter
-      if (tr.style.display === "none") continue;
+      try {
 
-      const cells = tr.querySelectorAll("td");
+        const chartImage = canvas.toDataURL("image/png", 1);
 
-      if (cells.length < 5) continue;
+        const chartId = workbook.addImage({
+          base64: chartImage,
+          extension: "png"
+        });
 
-      const nama = getCellText(cells[1]);
+        ws.addImage(chartId, {
+          tl: { col: 7, row: 16 },
+          br: { col: 16, row: 29 },
+          editAs: "oneCell"
+        });
 
-      // Sesuaikan hasil Excel dengan pencarian nama driver
-      if (
-        searchKeyword &&
-        !nama.toLowerCase().includes(searchKeyword)
-      ) continue;
+      } catch (error) {
 
-      const tanggal = getCellText(cells[2]);
-      const nopol = getCellText(cells[3]);
-      const totalText = getCellText(cells[4]);
-
-      const total = parseFloat(
-        totalText.replace(/[^\d.-]/g, "")
-      ) || 0;
-
-      const row = worksheet.getRow(excelRow);
-
-      row.getCell(1).value = "";
-      row.getCell(2).value = nama;
-      row.getCell(3).value = tanggal;
-      row.getCell(4).value = nopol;
-      row.getCell(5).value = total;
-
-      row.height = withPhoto ? 58 : 45;
-
-      // ==========================================
-      // MASUKKAN FOTO DRIVER
-      // ==========================================
-
-      if (withPhoto) {
-
-        const img = cells[0].querySelector("img");
-
-        if (img && img.src) {
-
-          const imageData = await getImageBase64(img.src);
-
-          if (imageData) {
-
-            const imageId = workbook.addImage({
-              base64: imageData.base64,
-              extension: imageData.extension
-            });
-
-            worksheet.addImage(imageId, {
-              tl: {
-                col: 0.18,
-                row: excelRow - 1 + 0.08
-              },
-              ext: {
-                width: 48,
-                height: 48
-              }
-            });
-
-            successPhoto++;
-
-          } else {
-
-            failedPhoto++;
-
-          }
-
-        } else {
-
-          failedPhoto++;
-
-        }
+        console.warn("Grafik tidak dapat dimasukkan:", error);
 
       }
 
-      // ==========================================
-      // FORMAT ISI TABEL
-      // ==========================================
+    }
 
-      row.eachCell({ includeEmpty: true }, cell => {
+    // =====================================================
+    // 13. TABEL BBM
+    // Seluruh record hasil filter
+    // =====================================================
 
-        cell.font = {
-          name: "Arial",
-          size: 10,
-          color: { argb: "FF173B52" }
-        };
+    ws.mergeCells("Q5:V5");
+    ws.mergeCells("Q6:V6");
+
+    ws.getCell("Q5").value = "KENDARAAN : " + nopol;
+    ws.getCell("Q6").value = "JUMLAH RECORD : " + data.length;
+
+    isiWarna(ws.getCell("Q5"), warna.panel2, warna.cyan, true);
+    isiWarna(ws.getCell("Q6"), warna.panel2, warna.putih, true);
+
+    const headerRow = 7;
+
+    const headers = [
+      "Date",
+      "Fungsi",
+      "WKP",
+      "Driver",
+      "QTY (L)",
+      "Real Perjalanan"
+    ];
+
+    headers.forEach((header, index) => {
+
+      const cell = ws.getCell(headerRow, 17 + index);
+
+      cell.value = header;
+
+      isiWarna(
+        cell,
+        "123B59",
+        warna.cyan,
+        true,
+        10
+      );
+
+    });
+
+    ws.getRow(headerRow).height = 32;
+
+    // Pastikan helper data tersedia
+    if (
+      typeof ambilField !== "function" ||
+      typeof angka !== "function"
+    ) {
+      throw new Error("Fungsi ambilField() atau angka() tidak ditemukan.");
+    }
+
+    data.forEach((row, index) => {
+
+      const r = headerRow + index + 1;
+
+      // KONVERSI TANGGAL
+      const tanggal = konversiTanggalExcel(
+        ambilField(row, "Date")
+      );
+
+      const values = [
+        tanggal,
+        ambilField(row, "Fungsi") || "-",
+        ambilField(row, "WKP") || "-",
+        ambilField(row, "Driver") || "-",
+        angka(ambilField(row, "QTY (L)")),
+        angka(ambilField(row, "Real perjalanan"))
+      ];
+
+      values.forEach((value, colIndex) => {
+
+        const cell = ws.getCell(r, 17 + colIndex);
+
+        cell.value = value;
+
+        isiWarna(
+          cell,
+          index % 2 === 0 ? warna.panel : warna.cell,
+          colIndex === 4 ? warna.cyan : warna.putih,
+          colIndex === 4,
+          9
+        );
 
         cell.alignment = {
           vertical: "middle",
-          horizontal: "center",
+          horizontal: colIndex >= 4 ? "right" : "left",
           wrapText: true
         };
 
-        cell.border = {
-          top: { style: "thin", color: { argb: "FFD4E5EF" } },
-          bottom: { style: "thin", color: { argb: "FFD4E5EF" } },
-          left: { style: "thin", color: { argb: "FFD4E5EF" } },
-          right: { style: "thin", color: { argb: "FFD4E5EF" } }
-        };
+        // FORMAT TANGGAL INDONESIA
+        if (colIndex === 0 && tanggal instanceof Date) {
+          cell.numFmt = "dd/mm/yyyy";
+        }
 
-        if (excelRow % 2 === 0) {
-
-          cell.fill = {
-            type: "pattern",
-            pattern: "solid",
-            fgColor: { argb: "FFEAF5FA" }
-          };
-
+        // FORMAT ANGKA
+        if (colIndex >= 4) {
+          cell.numFmt = '#,##0.00';
         }
 
       });
 
-      row.getCell(2).font = {
-        name: "Arial",
-        size: 10,
-        bold: true,
-        color: { argb: "FF0878AC" }
-      };
-
-      row.getCell(5).font = {
-        name: "Arial",
-        size: 11,
-        bold: true,
-        color: { argb: "FF008B55" }
-      };
-
-      row.getCell(5).numFmt = '#,##0.00 "L"';
-
-      totalLiter += total;
-
-      excelRow++;
-
-    } // PENUTUP FOR LOOP
-
-
-    // ==========================================
-    // CEK APAKAH ADA DATA HASIL FILTER
-    // ==========================================
-
-    if (excelRow === 5) {
-
-      alert("Tidak ada data driver yang sesuai dengan pencarian!");
-
-      return;
-
-    }
-
-
-    // ==========================================
-    // TOTAL KESELURUHAN
-    // ==========================================
-
-    const totalRow = worksheet.getRow(excelRow);
-
-    totalRow.getCell(2).value = "TOTAL KESELURUHAN";
-    totalRow.getCell(5).value = totalLiter;
-
-    totalRow.height = 30;
-
-    totalRow.eachCell({ includeEmpty: true }, cell => {
-
-      cell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "063B63" }
-      };
-
-      cell.font = {
-        name: "Arial",
-        size: 11,
-        bold: true,
-        color: { argb: "FFFFFFFF" }
-      };
-
-      cell.alignment = {
-        horizontal: "center",
-        vertical: "middle"
-      };
-
-      cell.border = {
-        top: { style: "medium", color: { argb: "00CFFF" } },
-        bottom: { style: "thin", color: { argb: "FFFFFFFF" } }
-      };
+      ws.getRow(r).height = 23;
 
     });
 
-    totalRow.getCell(5).numFmt = '#,##0.00 "L"';
+    // =====================================================
+    // 14. TOTAL BBM
+    // Q:T = label, U = total QTY, V = kosong
+    // =====================================================
 
+    const barisTotal = headerRow + data.length + 1;
+    const barisAkhirData = headerRow + data.length;
 
-    // ==========================================
-    // PENGATURAN CETAK
-    // ==========================================
+    ws.mergeCells(`Q${barisTotal}:T${barisTotal}`);
 
-    worksheet.views = [
-      {
-        state: "frozen",
-        xSplit: 0,
-        ySplit: 4
-      }
-    ];
+    ws.getCell(`Q${barisTotal}`).value = "TOTAL PEMAKAIAN BBM";
 
-    worksheet.pageSetup = {
+    ws.getCell(`U${barisTotal}`).value = {
+      formula: `SUM(U8:U${barisAkhirData})`
+    };
+
+    ws.getCell(`U${barisTotal}`).numFmt = '#,##0.00';
+
+    isiWarna(
+      ws.getCell(`Q${barisTotal}`),
+      warna.biru,
+      "FFFFFF",
+      true,
+      11
+    );
+
+    isiWarna(
+      ws.getCell(`U${barisTotal}`),
+      warna.biru,
+      "FFFFFF",
+      true,
+      11
+    );
+
+    ws.getRow(barisTotal).height = 30;
+
+    // =====================================================
+    // 15. FILTER TABEL
+    // =====================================================
+
+    ws.autoFilter = {
+      from: "Q7",
+      to: `V${barisAkhirData}`
+    };
+
+    // =====================================================
+    // 16. PENGATURAN CETAK
+    // =====================================================
+
+    ws.pageSetup = {
       orientation: "landscape",
+      paperSize: 9,
       fitToPage: true,
       fitToWidth: 1,
       fitToHeight: 0,
-      paperSize: 9
+      margins: {
+        left: 0.2,
+        right: 0.2,
+        top: 0.3,
+        bottom: 0.3,
+        header: 0.1,
+        footer: 0.1
+      }
     };
 
+    ws.pageSetup.printArea = `A1:V${barisTotal}`;
 
-    // ==========================================
-    // DOWNLOAD FILE EXCEL
-    // ==========================================
+    // =====================================================
+    // 17. DOWNLOAD FILE
+    // =====================================================
 
     const buffer = await workbook.xlsx.writeBuffer();
+
+    if (!buffer || buffer.byteLength === 0) {
+      throw new Error("Buffer Excel kosong.");
+    }
 
     const blob = new Blob(
       [buffer],
@@ -823,43 +1111,63 @@ async function getImageBase64(url) {
       }
     );
 
-    const filename =
-      `Report_BBM_Per_Driver_${monthName}` +
-      (withPhoto ? "_Dengan_Foto" : "_Data_Saja") +
+    const url = URL.createObjectURL(blob);
+
+    const namaFile =
+      "REPORT_BBM_" +
+      nopol.replace(/[^a-zA-Z0-9_-]/g, "_") +
+      "_" + tanggal1 +
+      "_sd_" + tanggal2 +
       ".xlsx";
 
-    saveAs(blob, filename);
+    const link = document.createElement("a");
 
-    console.log("✅ Excel berhasil dibuat");
-    console.log("Foto berhasil:", successPhoto);
-    console.log("Foto gagal:", failedPhoto);
+    link.href = url;
+    link.download = namaFile;
+    link.style.display = "none";
 
-    if (withPhoto && failedPhoto > 0) {
+    document.body.appendChild(link);
+    link.click();
 
-      alert(
-        "Excel berhasil dibuat.\n\n" +
-        "Foto berhasil dimasukkan: " + successPhoto +
-        "\nFoto gagal dimasukkan: " + failedPhoto +
-        "\n\nPeriksa izin akses dan CORS URL foto."
-      );
+    setTimeout(() => {
+      link.remove();
+      URL.revokeObjectURL(url);
+    }, 3000);
 
-    }
+    // Total QTY dihitung dari seluruh record
+    const totalBBM = data.reduce(
+      (sum, row) =>
+        sum + angka(ambilField(row, "QTY (L)")),
+      0
+    );
+
+    console.log("Excel berhasil dibuat:", namaFile);
+    console.log("Jumlah record:", data.length);
+    console.log("Total BBM:", totalBBM);
+
+    alert(
+      "DOWNLOAD EXCEL BERHASIL!\n\n" +
+      "Kendaraan: " + nopol + "\n" +
+      "Jumlah record: " + data.length + "\n" +
+      "Total BBM: " + totalBBM.toFixed(2) + " Liter"
+    );
 
   } catch (error) {
 
-    console.error("❌ Download Excel Error:", error);
+    console.error("DOWNLOAD EXCEL ERROR:", error);
+    console.error("Pesan:", error?.message);
+    console.error("Stack:", error?.stack);
 
-    alert("Gagal membuat Excel: " + error.message);
+    alert(
+      "DOWNLOAD EXCEL GAGAL!\n\n" +
+      (error?.message || String(error))
+    );
 
   } finally {
 
-    if (button) {
-
-      button.disabled = false;
-
-      button.innerText =
-        button.dataset.oldText || "Download Excel";
-
+    if (tombol) {
+      tombol.disabled = false;
+      tombol.textContent = teksTombol;
     }
 
   }
