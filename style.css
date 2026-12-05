@@ -1,0 +1,736 @@
+body {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+
+  font-family: "Inter", sans-serif;
+  color: var(--text-primary);
+
+  /* Wallpaper + efek pencahayaan futuristik */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 9, 20, 0.48) 0%,
+      rgba(5, 12, 25, 0.30) 45%,
+      rgba(3, 8, 18, 0.68) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 15%,
+      rgba(30, 110, 190, 0.25),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 50% 90%,
+      rgba(40, 150, 220, 0.22),
+      transparent 60%
+    ),
+    url("https://raw.githubusercontent.com/EMD-syestem/MNT-Projek--indoper/main/web.jpg");
+
+  background-color: #070d18;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+
+/* =========================================================
+   REPORT BBM PER DRIVER
+   FUTURISTIC 3D GLASSMORPHISM EMD
+========================================================= */
+
+#driverReportSection {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+
+  padding: 22px;
+
+  border: 1px solid rgba(105, 205, 255, 0.35);
+  border-radius: 18px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(18, 39, 65, 0.82),
+      rgba(5, 17, 34, 0.88)
+    );
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -2px 8px rgba(0, 160, 255, 0.10);
+
+  overflow: hidden;
+}
+
+/* GARIS CAHAYA ATAS */
+
+#driverReportSection::before {
+  content: "";
+  position: absolute;
+
+  top: 0;
+  left: 5%;
+  width: 90%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #00c8ff,
+    #70eaff,
+    #00c8ff,
+    transparent
+  );
+
+  box-shadow: 0 0 14px #00bfff;
+}
+
+/* JUDUL */
+
+#driverReportSection h2 {
+  position: relative;
+
+  margin: 0 0 22px;
+  padding-bottom: 13px;
+
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+
+  color: #d9f5ff;
+
+  text-shadow:
+    0 0 8px rgba(0, 195, 255, 0.7),
+    0 0 20px rgba(0, 150, 255, 0.35);
+
+  border-bottom: 1px solid rgba(0, 195, 255, 0.25);
+}
+
+/* FILTER BULAN */
+
+#driverReportSection .filter-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-bottom: 18px;
+  padding: 13px 16px;
+
+  border: 1px solid rgba(105, 205, 255, 0.25);
+  border-radius: 12px;
+
+  background: rgba(3, 16, 32, 0.65);
+
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.35),
+    0 5px 12px rgba(0, 0, 0, 0.2);
+}
+
+#driverReportSection .filter-section label {
+  color: #bdeaff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#driverReportSection #filterMonth {
+  min-width: 180px;
+  padding: 9px 13px;
+
+  color: #e6f8ff;
+  font-family: "Inter", sans-serif;
+
+  background: rgba(10, 35, 60, 0.95);
+
+  border: 1px solid rgba(0, 190, 255, 0.55);
+  border-radius: 8px;
+
+  outline: none;
+
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.4),
+    0 0 10px rgba(0, 170, 255, 0.12);
+}
+
+#driverReportSection #filterMonth:focus {
+  border-color: #00d9ff;
+  box-shadow: 0 0 12px rgba(0, 200, 255, 0.5);
+}
+
+/* TOMBOL AKSI */
+
+#driverReportSection .action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-bottom: 18px;
+}
+
+#driverReportSection .action-buttons button {
+  position: relative;
+
+  padding: 11px 19px;
+
+  color: #eafaff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+
+  border: 1px solid rgba(110, 220, 255, 0.55);
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #12618c,
+    #07304e
+  );
+
+  box-shadow:
+    0 5px 0 #041b30,
+    0 8px 16px rgba(0, 0, 0, 0.4),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3);
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#driverReportSection .action-buttons button:hover {
+  transform: translateY(-2px);
+
+  background: linear-gradient(
+    145deg,
+    #078fc5,
+    #075078
+  );
+
+  box-shadow:
+    0 7px 0 #041b30,
+    0 10px 22px rgba(0, 180, 255, 0.25),
+    0 0 15px rgba(0, 195, 255, 0.25);
+}
+
+#driverReportSection .action-buttons button:active {
+  transform: translateY(3px);
+
+  box-shadow:
+    0 2px 0 #041b30,
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================================
+   TABEL DRIVER REPORT (MERGED & SCROLLABLE)
+========================================================= */
+
+/* WADAH SCROLL UTAMA */
+#driverReportSection .table-container {
+  width: 100%;
+  
+  /* --- PERUBAHAN DI SINI --- */
+  /* Diturunkan menjadi 65vh agar tidak terlalu panjang */
+  max-height: 65vh; 
+  min-height: 180px;
+
+  overflow: auto;
+
+  border: 1px solid rgba(0, 195, 255, 0.35);
+  border-radius: 10px;
+
+  background: rgba(3, 13, 27, 0.72);
+
+  /* Scrollbar Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #078fc5 rgba(0, 10, 25, 0.8);
+}
+
+/* TABEL */
+#driverReportSection .report-table {
+  width: 100%;
+  min-width: 650px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  font-size: 12px;
+  color: #dceeff;
+}
+
+/* HEADER KOLOM (STICKY) */
+#driverReportSection .report-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  padding: 14px 10px;
+
+  color: #e5f9ff;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+
+  text-align: center;
+  white-space: nowrap;
+
+  background: linear-gradient(
+    120deg,
+    rgba(0, 100, 155, 0.95),
+    rgba(5, 40, 70, 0.98)
+  );
+  
+  border-bottom: 1px solid rgba(0, 195, 255, 0.35);
+  border-right: 1px solid rgba(130, 220, 255, 0.15);
+}
+
+/* ISI TABEL */
+#driverReportSection .report-table tbody td {
+  padding: 11px 10px;
+
+  text-align: center;
+  vertical-align: middle;
+
+  border-bottom: 1px solid rgba(100, 190, 255, 0.13);
+
+  background: rgba(8, 27, 48, 0.48);
+
+  transition: background 0.2s ease;
+}
+
+/* Memastikan kolom pertama (foto) bisa membentang mengikuti tinggi baris */
+#driverReportSection .report-table tbody td:first-child {
+  height: 100%;
+  vertical-align: middle;
+}
+
+/* ZEBRA ROW */
+#driverReportSection .report-table tbody tr:nth-child(even) td {
+  background: rgba(18, 48, 75, 0.55);
+}
+
+/* HOVER ROW */
+#driverReportSection .report-table tbody tr:hover td {
+  background: rgba(0, 140, 210, 0.22);
+
+  color: #ffffff;
+
+  border-bottom-color: rgba(0, 210, 255, 0.45);
+}
+
+/* =========================================
+   FOTO DRIVER (OTOMATIS MEMBESAR)
+========================================= */
+
+/* Untuk class yang dirender oleh Javascript */
+#driverReportSection .driver-report-photo {
+  /* Membuat foto mengikuti tinggi sel (semakin banyak data, semakin tinggi) */
+  height: 100%; 
+  
+  /* Batas ukuran maksimal agar tidak terlalu raksasa */
+  max-height: 180px; 
+  max-width: 180px;
+  
+  /* Lebar dasar */
+  width: 100%;
+  min-width: 75px;
+  
+  /* Memaksa bentuk tetap persegi sempurna (1:1) */
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+
+  border-radius: 12px; /* Sudut persegi melengkung */
+  border: 2px solid #00d9ff;
+  box-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
+
+  /* Memastikan posisi di tengah */
+  display: block;
+  margin: auto;
+}
+
+/* Fallback jika menggunakan tag img biasa di tabel */
+#driverReportSection .report-table tbody img {
+  height: 100%;
+  max-height: 180px;
+  max-width: 180px;
+  width: 100%;
+  min-width: 75px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid rgba(0, 210, 255, 0.8);
+  box-shadow: 0 0 8px rgba(0, 195, 255, 0.45), 0 0 18px rgba(0, 120, 255, 0.2);
+  display: block;
+  margin: auto;
+}
+
+/* NAMA DRIVER */
+#driverReportSection .report-table tbody td:nth-child(2) {
+  color: #a9e9ff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* TOTAL LITER */
+#driverReportSection .report-table tbody td:last-child {
+  color: #70ffbd;
+  font-weight: 800;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(0, 255, 170, 0.25);
+}
+
+/* SCROLLBAR WEBKIT */
+#driverReportSection .table-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+#driverReportSection .table-container::-webkit-scrollbar-track {
+  background: rgba(0, 10, 25, 0.8);
+}
+
+#driverReportSection .table-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #00d5ff,
+    #0872b5
+  );
+
+  border-radius: 10px;
+}
+
+#driverReportSection .table-container::-webkit-scrollbar-thumb:hover {
+  background: #52e5ff;
+}
+
+/* RESPONSIVE LAPTOP / TABLET */
+@media (max-width: 900px) {
+  #driverReportSection {
+    padding: 15px;
+  }
+
+  #driverReportSection .table-container {
+    max-height: 65vh; 
+  }
+
+  #driverReportSection .report-table {
+    min-width: 650px;
+  }
+}
+
+/* RESPONSIVE MOBILE */
+@media (max-width: 600px) {
+  #driverReportSection {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  #driverReportSection h2 {
+    font-size: 17px;
+  }
+
+  #driverReportSection .filter-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #driverReportSection .action-buttons button {
+    flex: 1;
+    min-width: 130px;
+    padding: 10px;
+    font-size: 11px;
+  }
+
+  #driverReportSection .table-container {
+    max-height: 65vh;
+  }
+  
+  /* Batas foto di HP agar tidak menutupi teks */
+  #driverReportSection .driver-report-photo,
+  #driverReportSection .report-table tbody img {
+    max-height: 120px;
+    max-width: 120px;
+  }
+}
+
+/* =========================================
+   DRIVER REPORT DETAIL (TEXT STACK)
+========================================= */
+
+#driverReportSection .driver-report-name {
+  color: #a9e9ff;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#driverReportSection .driver-report-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 110px;
+}
+
+#driverReportSection .driver-report-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 6px 8px;
+
+  border: 1px solid rgba(0, 190, 255, .18);
+  border-radius: 6px;
+
+  background: rgba(0, 125, 190, .12);
+
+  color: #d8f4ff;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+#driverReportSection .driver-report-item strong {
+  color: #70ffbd;
+}
+
+#driverReportSection .driver-report-total {
+  color: #70ffbd;
+  font-size: 14px;
+  white-space: nowrap;
+  text-shadow: 0 0 9px rgba(0, 255, 170, .35);
+}
+
+/* =========================================
+   STYLING LOADING SCREEN (AWAL & FILTER)
+========================================= */
+
+/* 1. Initial Loader (Layar Penuh Pertama Kali Buka) */
+#initialReportLoader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(3, 9, 20, 0.85); /* Latar gelap transparan */
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.initial-loader-card {
+  background: linear-gradient(145deg, rgba(18, 39, 65, 0.9), rgba(5, 17, 34, 0.95));
+  border: 1px solid rgba(0, 195, 255, 0.4);
+  border-radius: 18px;
+  padding: 40px 30px;
+  text-align: center;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  max-width: 400px;
+  width: 90%;
+  animation: pulseGlow 2s infinite alternate;
+}
+
+.initial-loader-logo img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 2px solid #00d9ff;
+  box-shadow: 0 0 20px rgba(0, 210, 255, 0.6);
+}
+
+.initial-loader-card h2 {
+  color: #d9f5ff;
+  font-size: 16px;
+  letter-spacing: 2px;
+  margin: 0 0 5px;
+  text-shadow: 0 0 10px rgba(0, 195, 255, 0.8);
+}
+
+.initial-loader-card p {
+  color: #bdeaff;
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin: 0 0 25px;
+}
+
+.initial-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 195, 255, 0.2);
+  border-top-color: #00d9ff;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  animation: spinLoader 1s linear infinite;
+  box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+}
+
+#initialLoaderText {
+  color: #e5f9ff;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 15px;
+}
+
+.initial-progress {
+  width: 100%;
+  height: 4px;
+  background: rgba(0, 10, 25, 0.8);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+.initial-progress-bar {
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, #00c8ff, #70eaff, #00c8ff);
+  border-radius: 10px;
+  animation: loadBar 1.5s ease-in-out infinite alternate;
+  box-shadow: 0 0 10px #00bfff;
+}
+
+.initial-loader-card span {
+  color: #7eb8d8;
+  font-size: 11px;
+}
+
+/* 2. Filter Loading Overlay (Saat Ganti Bulan) */
+#filterLoadingOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(3, 9, 20, 0.6);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 9999;
+  display: none; /* Default sembunyi, JS yang memunculkan */
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-loading-card {
+  background: linear-gradient(145deg, rgba(18, 39, 65, 0.95), rgba(5, 17, 34, 0.98));
+  border: 1px solid rgba(0, 195, 255, 0.5);
+  border-radius: 14px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  min-width: 300px;
+}
+
+.filter-loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(0, 195, 255, 0.2);
+  border-top-color: #00d9ff;
+  border-radius: 50%;
+  margin: 0 auto 15px;
+  animation: spinLoader 0.8s linear infinite;
+}
+
+.filter-loading-card h3 {
+  color: #d9f5ff;
+  font-size: 14px;
+  letter-spacing: 1px;
+  margin: 0 0 8px;
+}
+
+.filter-loading-card p {
+  color: #a9e9ff;
+  font-size: 12px;
+  margin: 0 0 15px;
+}
+
+.filter-loading-progress {
+  width: 100%;
+  height: 3px;
+  background: rgba(0, 10, 25, 0.8);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+.filter-loading-progress div {
+  width: 50%;
+  height: 100%;
+  background: #00d9ff;
+  border-radius: 10px;
+  animation: loadBar 1s ease-in-out infinite alternate;
+}
+
+.filter-loading-card span {
+  color: #7eb8d8;
+  font-size: 10px;
+}
+
+/* ANIMASI */
+@keyframes spinLoader {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loadBar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 20px rgba(0, 195, 255, 0.2); }
+  100% { box-shadow: 0 0 40px rgba(0, 195, 255, 0.4); }
+}
+
+/* =========================================================
+   FILTER PENCARIAN DRIVER
+========================================================= */
+
+#driverReportSection .filter-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+#driverReportSection #searchDriver {
+  min-width: 220px;
+  padding: 10px 13px;
+  border: 1px solid rgba(0, 210, 255, 0.45);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(5, 25, 45, 0.85);
+  color: #e8faff;
+  font-family: Inter, sans-serif;
+}
+
+#driverReportSection #searchDriver:focus {
+  border-color: #00d9ff;
+  box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+}
+
+#driverReportSection #searchDriver::placeholder {
+  color: #8baabb;
+}
+
+#driverReportSection .btn-clear-search {
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 100, 100, 0.5);
+  border-radius: 8px;
+  background: rgba(160, 35, 45, 0.25);
+  color: #ffb5b5;
+  cursor: pointer;
+}

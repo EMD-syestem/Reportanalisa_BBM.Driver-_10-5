@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Report BBM Pernama Driver</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!-- === SECTION REPORT BBM PER DRIVER === -->
+<div id="driverReportSection" class="card main-content hidden">
+  <h2>Report BBM per Driver</h2>
+
+  <div class="filter-section">
+
+  <label for="filterMonth">Pilih Bulan:</label>
+  <input
+    type="month"
+    id="filterMonth"
+    onchange="loadDriverReport(false)"
+  >
+
+  <label for="searchDriver">Cari Nama Driver:</label>
+  <input
+    type="text"
+    id="searchDriver"
+    placeholder="Ketik nama driver..."
+    oninput="filterDriverReport()"
+    autocomplete="off"
+  >
+
+  <button
+    type="button"
+    onclick="clearDriverSearch()"
+    class="btn-clear-search"
+  >
+     Reset
+  </button>
+
+</div>
+
+  <div class="action-buttons">
+    <button onclick="loadDriverReport(false)">🔄 Refresh Data</button>
+    
+    <!-- Tombol Download disesuaikan dengan fungsi JS downloadExcel -->
+    <button onclick="downloadExcel(true)">⬇️ Download (Beserta Foto)</button>
+    <button onclick="downloadExcel(false)">⬇️ Download (Data Saja)</button>
+  </div>
+  
+  <!-- WADAH TABEL DIGABUNG (HEADER & BODY) -->
+  <div class="table-container">
+    <table id="driverReportTable" class="report-table">
+      <thead>
+        <tr>
+          <th style="width: 12%;">Photo Driver</th>
+          <th style="width: 23%;">Nama Driver</th>
+          <th style="width: 20%;">Tanggal</th>
+          <th style="width: 30%;">KRP Nopol</th>
+          <th style="width: 15%;">Total (L)</th>
+        </tr>
+      </thead>
+      <tbody id="driverReportBody">
+        <tr>
+          <td colspan="5">Memuat data...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =================================
+     LOADING AWAL REPORT BBM (PERTAMA KALI BUKA)
+================================= -->
+<div id="initialReportLoader" class="initial-report-loader">
+  <div class="initial-loader-card">
+    <div class="initial-loader-logo">
+      <img src="https://i.postimg.cc/NMRDPgT5/GS-dispacer.jpg" alt="Logo">
+    </div>
+
+    <h2>FUEL EFFICIENCY MONITORING SYSTEM</h2>
+    <p>GENERAL SERVICE PERTAMINA JAMBI</p>
+
+    <div class="initial-spinner"></div>
+
+    <h3 id="initialLoaderText">Menghubungkan ke database...</h3>
+
+    <div class="initial-progress">
+      <div class="initial-progress-bar"></div>
+    </div>
+
+    <span>Mohon tunggu, sedang memuat data laporan BBM</span>
+  </div>
+</div>
+  
+<!-- ==========================================
+     LOADING FILTER REPORT (SAAT GANTI BULAN)
+========================================== -->
+<div id="filterLoadingOverlay" class="filter-loading-overlay">
+  <div class="filter-loading-card">
+    <div class="filter-loading-spinner"></div>
+
+    <h3>MEMUAT DATA REPORT</h3>
+    <p id="filterLoadingText">Sedang mengambil seluruh data...</p>
+
+    <div class="filter-loading-progress">
+      <div></div>
+    </div>
+
+    <span>Mohon tunggu, jangan tutup halaman.</span>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
