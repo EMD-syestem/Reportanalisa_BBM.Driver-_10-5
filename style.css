@@ -1,576 +1,1635 @@
+
 /* =========================================================
-   1. RESET & BASE
+   REPORT ANALISA BBM KENDARAAN
+   FUEL EFFICIENCY MONITORING SYSTEM
+   PERTAMINA JAMBI
+   THICK 3D GLASSMORPHISM DESIGN
 ========================================================= */
+
+
+/* =========================================================
+   1. GLOBAL VARIABLES & RESET
+========================================================= */
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+:root {
+
+  /* Warna dasar */
+  --bg-dark: #050a14;
+  --text-main: #e8f8ff;
+  --text-sub: #8eb6ce;
+  --cyan-glow: #4cd7ff;
+  --blue-main: #007bb5;
+
+  /* Glass */
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(30, 80, 120, 0.4) 0%,
+    rgba(10, 30, 60, 0.6) 100%
+  );
+
+  --glass-border: 1px solid rgba(120, 220, 255, 0.3);
+
+  /* Bevel */
+  --bevel-highlight:
+    inset 0 2px 4px rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+  --bevel-shadow:
+    inset 0 -4px 6px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.4);
+
+  /* Shadow */
+  --drop-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.7),
+    0 2px 5px rgba(0, 0, 0, 0.5);
+
+  /* Button */
+  --btn-shadow:
+    inset 0 2px 3px rgba(255,255,255,0.3),
+    0 4px 6px rgba(0,0,0,0.5);
+
+  --btn-active:
+    inset 0 3px 6px rgba(0,0,0,0.6),
+    0 1px 2px rgba(0,0,0,0.4);
+}
+
+
+/* =========================================================
+   2. BODY
+========================================================= */
+
+html {
+  width: 100%;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
 body {
   width: 100%;
   min-height: 100vh;
+
   font-family: 'Roboto', sans-serif;
   color: var(--text-main);
+
   background:
-    radial-gradient(circle at 50% 0%, rgba(0, 150, 255, 0.15) 0%, transparent 60%),
-    url("https://raw.githubusercontent.com/EMD-syestem/MNT-Projek--indoper/main/web.jpg") center/cover no-repeat fixed;
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(0, 150, 255, 0.15) 0%,
+      transparent 60%
+    ),
+    url("https://raw.githubusercontent.com/EMD-syestem/MNT-Projek--indoper/main/web.jpg")
+    center / cover no-repeat fixed;
+
   background-color: var(--bg-dark);
+
   overflow-x: hidden;
 }
 
 
 /* =========================================================
-   2. VARIABEL WARNA & EFEK
+   3. CORE THICK GLASS EFFECT
 ========================================================= */
-:root {
-  /* Warna Dasar */
-  --bg-dark:    #050a14;
-  --text-main:  #e8f8ff;
-  --text-sub:   #8eb6ce;
-  --cyan-glow:  #4cd7ff;
 
-  /* Kaca Tebal (Thick 3D Glass) */
-  --glass-bg:     linear-gradient(135deg, rgba(30, 80, 120, 0.4) 0%, rgba(10, 30, 60, 0.6) 100%);
-  --glass-border: 1px solid rgba(120, 220, 255, 0.3);
-
-  /* Bevel kaca */
-  --bevel-highlight: inset 0 2px 4px rgba(255, 255, 255, 0.4),
-                     inset 0 1px 0  rgba(255, 255, 255, 0.2);
-  --bevel-shadow:    inset 0 -4px 6px rgba(0, 0, 0, 0.6),
-                     inset 0 -1px 2px rgba(0, 0, 0, 0.4);
-
-  /* Drop shadow */
-  --drop-shadow: 0 10px 25px rgba(0, 0, 0, 0.7),
-                 0 2px 5px   rgba(0, 0, 0, 0.5);
-
-  /* Tombol/Input 3D */
-  --btn-shadow: inset 0 2px 3px rgba(255,255,255,0.3),
-                0 4px 6px     rgba(0,0,0,0.5);
-  --btn-active: inset 0 3px 6px rgba(0,0,0,0.6),
-                0 1px 2px     rgba(0,0,0,0.4);
-}
-
-
-/* =========================================================
-   3. EFEK KACA 3D
-========================================================= */
 .glass-3d {
   position: relative;
+
   background: var(--glass-bg);
+
   border: var(--glass-border);
+
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
+
   box-shadow:
     var(--drop-shadow),
     var(--bevel-highlight),
     var(--bevel-shadow);
+
   overflow: hidden;
 }
 
 .glass-3d::before {
   content: '';
+
   position: absolute;
+
   top: 0;
   left: 0;
   right: 0;
+
   height: 40%;
-  background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%);
+
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.08) 0%,
+    transparent 100%
+  );
+
   pointer-events: none;
   z-index: 0;
 }
 
 .glass-panel-3d {
   position: relative;
+
   background: rgba(15, 45, 75, 0.4);
+
   border: 1px solid rgba(100, 200, 255, 0.2);
+
   border-radius: 12px;
+
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.4),
-    0 4px 10px      rgba(0, 0, 0, 0.3);
+    0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 
 /* =========================================================
-   4. LAYOUT DASHBOARD
+   4. DASHBOARD LAYOUT
 ========================================================= */
-.dashboard {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100vh;
-  min-height: 720px;
-  padding: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
 
-.content-grid {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 28% 36% 36%;
+.dashboard {
+
+  width: 100%;
+
+  min-height: 100vh;
+
+  height: 100vh;
+
+  padding: 15px;
+
+  display: flex;
+
+  flex-direction: column;
+
   gap: 15px;
+
+  position: relative;
+
+  z-index: 1;
+
+  overflow: hidden;
 }
 
 
 /* =========================================================
    5. HEADER
 ========================================================= */
+
 .top-header {
+
+  width: 100%;
+
+  height: 80px;
+
   min-height: 80px;
+
   display: flex;
+
   justify-content: space-between;
+
   align-items: center;
+
   padding: 0 30px;
+
   border-radius: 16px;
+
+  gap: 15px;
 }
 
 .top-header h2 {
-  position: relative;
-  z-index: 1;
-  font-size: 22px;
+
+  font-size: clamp(15px, 1.4vw, 22px);
+
   font-weight: 700;
+
   letter-spacing: 1.5px;
+
   color: #fff;
+
   text-shadow:
     0 2px 4px rgba(0,0,0,0.8),
-    0 0 15px  rgba(76, 215, 255, 0.6);
+    0 0 15px rgba(76, 215, 255, 0.6);
+
+  position: relative;
+
+  z-index: 1;
+
+  line-height: 1.4;
 }
 
 
 /* =========================================================
-   6. TOMBOL 3D (UMUM)
+   6. BUTTON 3D
 ========================================================= */
+
 .btn-3d {
+
   position: relative;
+
   z-index: 1;
+
   padding: 10px 24px;
+
   border: 1px solid rgba(255, 255, 255, 0.4);
+
   border-radius: 8px;
+
   color: #fff;
+
+  font-family: inherit;
+
   font-size: 13px;
+
   font-weight: 700;
+
   letter-spacing: 0.5px;
+
   cursor: pointer;
-  background: linear-gradient(180deg, rgba(76, 215, 255, 0.5) 0%, rgba(0, 100, 180, 0.8) 100%);
+
+  background: linear-gradient(
+    180deg,
+    rgba(76, 215, 255, 0.5) 0%,
+    rgba(0, 100, 180, 0.8) 100%
+  );
+
   box-shadow:
     var(--btn-shadow),
     0 0 15px rgba(76, 215, 255, 0.2);
-  transition: all 0.1s ease;
+
+  transition: all 0.2s ease;
+}
+
+.btn-3d:hover {
+
+  filter: brightness(1.15);
+
+  box-shadow:
+    var(--btn-shadow),
+    0 0 20px rgba(76, 215, 255, 0.4);
+
+  transform: translateY(-1px);
 }
 
 .btn-3d:active {
+
   box-shadow: var(--btn-active);
+
   transform: translateY(2px);
+}
+
+.btn-3d:disabled {
+
+  opacity: 0.6;
+
+  cursor: not-allowed;
+
+  transform: none;
 }
 
 
 /* =========================================================
-   7. PANEL KIRI — DRIVER
+   7. CONTENT GRID
 ========================================================= */
-.left-frame {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+
+.content-grid {
+
+  flex: 1;
+
   min-height: 0;
+
+  width: 100%;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 28fr)
+    minmax(0, 36fr)
+    minmax(0, 36fr);
+
+  gap: 15px;
+
+  align-items: stretch;
+}
+
+
+/* =========================================================
+   8. LEFT FRAME - DRIVER
+========================================================= */
+
+.left-frame {
+
+  padding: 16px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  height: 100%;
+
+  min-height: 0;
+
   overflow: hidden;
+
   border-radius: 20px 10px 20px 10px;
 }
 
-.left-frame::-webkit-scrollbar { width: 6px; }
-.left-frame::-webkit-scrollbar-thumb {
-  background: var(--text-sub);
-  border-radius: 10px;
-}
+
+/* =========================================================
+   DRIVER LIST
+========================================================= */
 
 .driver-list {
-  position: relative;
-  z-index: 1;
+
   display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+
   grid-template-columns: 1fr;
+
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+
   gap: 15px;
+
   width: 100%;
+
   height: 100%;
+
   flex: 1;
+
   min-height: 0;
+
+  position: relative;
+
+  z-index: 1;
 }
+
+
+/* =========================================================
+   DRIVER CARD
+========================================================= */
 
 .driver-card {
+
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
+
+  grid-template-columns: minmax(75px, 30%) minmax(0, 1fr);
+
   grid-template-rows: minmax(0, 1fr) auto;
-  gap: 12px;
-  padding: 12px;
+
+  gap: 10px;
+
+  padding: 10px;
+
   width: 100%;
+
   height: 100%;
+
   min-height: 0;
+
   border-radius: 10px;
+
+  overflow: hidden;
 }
 
-/* Foto driver */
+
+/* =========================================================
+   DRIVER PHOTO
+========================================================= */
+
 .driver-photo {
+
   grid-column: 1;
+
   grid-row: 1 / 3;
+
   width: 100%;
+
   height: 100%;
+
   min-height: 0;
+
   border-radius: 8px;
-  border: 1px solid rgba(0,0,0,0.5);
+
+  border: 1px solid rgba(76, 215, 255, 0.3);
+
   background: rgba(0, 0, 0, 0.4);
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+
+  box-shadow:
+    inset 0 2px 5px rgba(0,0,0,0.5),
+    0 0 8px rgba(76,215,255,0.1);
+
   display: flex;
+
   align-items: center;
+
   justify-content: center;
+
   overflow: hidden;
 }
 
 .driver-photo img {
+
   width: 100%;
+
   height: 100%;
+
   object-fit: cover;
+
   object-position: center top;
+
+  display: block;
 }
 
 .driver-photo span {
+
   font-size: 10px;
+
   color: var(--text-sub);
+
   text-align: center;
+
+  padding: 5px;
 }
 
-/* Info driver */
+
+/* =========================================================
+   DRIVER INFO
+========================================================= */
+
 .driver-info {
+
   grid-column: 2;
+
   grid-row: 1;
+
   display: grid;
+
   grid-template-rows: repeat(3, minmax(0, 1fr));
+
   gap: 6px;
+
   width: 100%;
+
   height: 100%;
+
   min-height: 0;
+
+  min-width: 0;
 }
 
 .info-item {
+
   display: flex;
+
   align-items: center;
+
   width: 100%;
+
   height: 100%;
+
   min-width: 0;
+
   min-height: 0;
-  padding: 6px 10px;
-  font-size: 12px;
+
+  padding: 6px 9px;
+
+  font-size: clamp(10px, 0.85vw, 12px);
+
   font-weight: 500;
+
   color: var(--text-main);
+
   background: rgba(0, 0, 0, 0.3);
+
   border-radius: 6px;
+
   border: 1px solid rgba(0,0,0,0.2);
+
   box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+
   white-space: nowrap;
+
   overflow: hidden;
+
   text-overflow: ellipsis;
 }
 
-/* Baris bawah: BBM + Schedule */
+
+/* =========================================================
+   DRIVER BOTTOM
+========================================================= */
+
 .driver-bottom {
+
   grid-column: 2;
+
   grid-row: 2;
+
   display: grid;
-  grid-template-columns: 1fr 1fr;
+
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
   gap: 6px;
+
+  min-width: 0;
 }
 
 .total-bbm,
 .schedule {
+
   display: flex;
+
   align-items: center;
+
   justify-content: center;
+
   min-width: 0;
-  padding: 6px 8px;
-  font-size: 11px;
+
+  padding: 6px 5px;
+
+  font-size: clamp(9px, 0.8vw, 11px);
+
   font-weight: 700;
+
   text-align: center;
-  background: linear-gradient(180deg, rgba(76, 215, 255, 0.15) 0%, rgba(0, 100, 180, 0.2) 100%);
+
+  background: linear-gradient(
+    180deg,
+    rgba(76, 215, 255, 0.15) 0%,
+    rgba(0, 100, 180, 0.2) 100%
+  );
+
   border: 1px solid rgba(76, 215, 255, 0.3);
+
   border-radius: 6px;
+
   color: var(--cyan-glow);
+
   text-shadow: 0 0 5px rgba(76, 215, 255, 0.5);
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
 }
 
 
 /* =========================================================
-   8. PANEL TENGAH
+   9. CENTER COLUMN
 ========================================================= */
+
 .center-column {
+
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
+
+  grid-template-rows:
+    minmax(190px, 0.85fr)
+    minmax(0, 1fr)
+    minmax(0, 0.8fr);
+
+  gap: 15px;
+
   min-height: 0;
+
+  height: 100%;
+
+  min-width: 0;
 }
+
+
+/* =========================================================
+   CENTER TOP
+========================================================= */
 
 .center-top {
+
   display: grid;
-  grid-template-columns: 45% 55%;
-  gap: 15px;
-  min-height: 200px;
+
+  grid-template-columns:
+    minmax(0, 45fr)
+    minmax(0, 55fr);
+
+  gap: 12px;
+
+  min-height: 0;
+
+  min-width: 0;
 }
 
-/* Panel pencarian */
+
+/* =========================================================
+   10. SEARCH PANEL
+========================================================= */
+
 .search-panel {
-  position: relative;
-  z-index: 1;
+
   padding: 15px;
+
   display: flex;
+
   flex-direction: column;
+
   gap: 12px;
+
+  min-width: 0;
+
+  min-height: 0;
+
+  position: relative;
+
+  z-index: 1;
 }
+
+
+/* =========================================================
+   INPUT 3D
+========================================================= */
 
 .input-3d {
+
   width: 100%;
-  height: 36px;
-  padding: 0 12px;
+
+  min-width: 0;
+
+  height: 38px;
+
+  padding: 0 10px;
+
   border: 1px solid rgba(0,0,0,0.5);
+
   border-radius: 8px;
+
   background: rgba(0, 0, 0, 0.4);
+
   color: var(--text-main);
+
+  font-family: inherit;
+
   font-size: 12px;
+
   outline: none;
+
   box-shadow:
     inset 0 3px 6px rgba(0,0,0,0.6),
-    0 1px 0           rgba(255,255,255,0.1);
-  transition: all 0.2s;
+    0 1px 0 rgba(255,255,255,0.1);
+
+  transition: all 0.2s ease;
 }
 
 .input-3d:focus {
+
   border-color: var(--cyan-glow);
+
   box-shadow:
     inset 0 3px 6px rgba(0,0,0,0.6),
-    0 0 10px          rgba(76, 215, 255, 0.3);
+    0 0 10px rgba(76, 215, 255, 0.3);
 }
 
-.input-3d option { background: var(--bg-dark); }
+.input-3d option {
 
-.date-fields {
-  display: flex;
-  gap: 10px;
-}
+  background: #071525;
 
-.search-btn {
-  margin-top: auto;
-  height: 38px;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.3);
-  background: linear-gradient(180deg, var(--cyan-glow) 0%, #007bb5 100%);
-  color: #000;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--btn-shadow);
-  transition: all 0.1s;
-}
-
-.search-btn:active {
-  box-shadow: var(--btn-active);
-  transform: translateY(2px);
-}
-
-/* Panel kendaraan */
-.vehicle-panel {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
-}
-
-.vehicle-panel img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
-}
-
-.vehicle-panel span {
-  color: var(--text-sub);
-  font-size: 14px;
-  font-weight: 500;
+  color: #fff;
 }
 
 
 /* =========================================================
-   9. CHART & PETA
+   DATE FIELDS
 ========================================================= */
-.chart-panel {
-  position: relative;
-  z-index: 1;
+
+.date-fields {
+
   display: flex;
-  flex-direction: column;
-  padding: 20px;
+
+  gap: 8px;
+
+  width: 100%;
+
+  min-width: 0;
+}
+
+.date-fields input {
+
+  flex: 1;
+
+  min-width: 0;
+
+  width: 50%;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   SEARCH BUTTON
+========================================================= */
+
+.search-btn {
+
+  margin-top: auto;
+
+  width: 100%;
+
+  min-height: 38px;
+
+  height: 38px;
+
+  border-radius: 8px;
+
+  border: 1px solid rgba(255,255,255,0.3);
+
+  background: linear-gradient(
+    180deg,
+    var(--cyan-glow) 0%,
+    #007bb5 100%
+  );
+
+  color: #000;
+
+  font-family: inherit;
+
+  font-size: 13px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: var(--btn-shadow);
+
+  transition: all 0.2s ease;
+}
+
+.search-btn:hover {
+
+  filter: brightness(1.12);
+
+  box-shadow:
+    var(--btn-shadow),
+    0 0 12px rgba(76, 215, 255, 0.35);
+}
+
+.search-btn:active {
+
+  box-shadow: var(--btn-active);
+
+  transform: translateY(2px);
+}
+
+.search-btn:disabled {
+
+  opacity: 0.6;
+
+  cursor: wait;
+
+  transform: none;
+}
+
+
+/* =========================================================
+   11. VEHICLE PANEL
+========================================================= */
+
+.vehicle-panel {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 12px;
+
+  min-width: 0;
+
   min-height: 0;
+
+  position: relative;
+
+  z-index: 1;
+
+  overflow: hidden;
+}
+
+.vehicle-panel img {
+
+  width: 100%;
+
+  height: 100%;
+
+  max-width: 100%;
+
+  max-height: 100%;
+
+  object-fit: contain;
+
+  filter: drop-shadow(
+    0 10px 15px rgba(0,0,0,0.6)
+  );
+
+  display: block;
+}
+
+.vehicle-panel span {
+
+  color: var(--text-sub);
+
+  font-size: 14px;
+
+  font-weight: 500;
+
+  text-align: center;
+}
+
+
+/* =========================================================
+   12. CHART PANEL
+========================================================= */
+
+.chart-panel {
+
+  display: flex;
+
+  flex-direction: column;
+
+  padding: 16px;
+
+  position: relative;
+
+  z-index: 1;
+
+  min-height: 0;
+
+  min-width: 0;
+
+  overflow: hidden;
 }
 
 .chart-panel h3 {
+
   font-size: 14px;
+
   font-weight: 700;
+
   color: var(--cyan-glow);
+
   text-shadow: 0 0 8px rgba(76, 215, 255, 0.4);
-  margin-bottom: 15px;
+
+  margin-bottom: 12px;
+
+  position: relative;
+
+  z-index: 1;
 }
 
 .chart-container {
+
   flex: 1;
+
   position: relative;
+
   width: 100%;
+
   height: 100%;
+
   min-height: 0;
+
+  min-width: 0;
 }
 
+.chart-container canvas {
+
+  width: 100% !important;
+
+  height: 100% !important;
+}
+
+
+/* =========================================================
+   13. MAP CONTAINER
+   HTML: <div class="map-container">
+========================================================= */
+
 .map-container {
+
   position: relative;
-  flex: 1;
+
   width: 100%;
+
   height: 100%;
+
   min-height: 0;
-  border-radius: 8px;
+
+  min-width: 0;
+
+  border-radius: 12px;
+
   overflow: hidden;
+
   border: 1px solid rgba(76, 215, 255, 0.3);
+
+  background: rgba(0, 15, 30, 0.55);
+
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.5),
-    0 0 10px         rgba(76, 215, 255, 0.1);
+    0 0 10px rgba(76, 215, 255, 0.1);
+
+  z-index: 1;
 }
 
 .map-container img {
+
   position: absolute;
+
   top: 0;
+
   left: 0;
+
   width: 100%;
+
   height: 100%;
+
   object-fit: cover;
+
   display: block;
+
   transition: opacity 0.4s ease-in-out;
 }
 
 
 /* =========================================================
-   10. PANEL KANAN — TABEL BBM
+   14. RIGHT FRAME - TABLE
 ========================================================= */
+
 .right-frame {
-  padding: 20px;
+
+  padding: 16px;
+
   border-radius: 10px 20px 10px 20px;
+
   display: flex;
+
   flex-direction: column;
+
   min-height: 0;
+
+  min-width: 0;
+
+  height: 100%;
+
+  overflow: hidden;
 }
+
+
+/* =========================================================
+   TABLE WRAPPER
+========================================================= */
 
 .table-wrapper {
-  position: relative;
-  z-index: 1;
+
   flex: 1;
+
+  width: 100%;
+
+  min-height: 0;
+
+  min-width: 0;
+
   overflow: auto;
+
   border-radius: 8px;
+
+  position: relative;
+
+  z-index: 1;
+
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    rgba(76, 215, 255, 0.5)
+    rgba(0, 0, 0, 0.2);
 }
 
-.table-wrapper::-webkit-scrollbar { width: 6px; height: 6px; }
-.table-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(76, 215, 255, 0.4);
+.table-wrapper::-webkit-scrollbar {
+
+  width: 7px;
+
+  height: 7px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+
+  background: rgba(0,0,0,0.2);
+
   border-radius: 10px;
 }
 
+.table-wrapper::-webkit-scrollbar-thumb {
+
+  background: rgba(76, 215, 255, 0.4);
+
+  border-radius: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+
+  background: rgba(76, 215, 255, 0.7);
+}
+
+
+/* =========================================================
+   REPORT TABLE
+========================================================= */
+
 .report-table {
+
   width: 100%;
-  border-collapse: collapse;
+
+  min-width: 560px;
+
+  border-collapse: separate;
+
+  border-spacing: 0;
+
   text-align: left;
 }
 
+
+/* =========================================================
+   TABLE HEADER
+========================================================= */
+
 .report-table th {
+
   position: sticky;
+
   top: 0;
+
   z-index: 10;
-  padding: 12px 15px;
+
+  padding: 13px 12px;
+
   font-size: 12px;
+
   font-weight: 700;
+
   color: var(--cyan-glow);
+
   text-shadow: 0 0 5px rgba(76, 215, 255, 0.3);
-  background: rgba(10, 30, 50, 0.95);
+
+  background: rgba(10, 30, 50, 0.97);
+
   border-bottom: 2px solid rgba(76, 215, 255, 0.3);
+
   backdrop-filter: blur(10px);
+
+  white-space: nowrap;
 }
+
+
+/* =========================================================
+   TABLE BODY
+========================================================= */
 
 .report-table td {
-  padding: 12px 15px;
+
+  padding: 12px;
+
   font-size: 12px;
+
   color: var(--text-main);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+
+  white-space: nowrap;
+
+  vertical-align: middle;
 }
 
-.report-table tbody tr { transition: background 0.2s; }
-.report-table tbody tr:hover { background: rgba(76, 215, 255, 0.08); }
+.report-table tbody tr {
 
-/* Alignment kolom tabel */
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.report-table tbody tr:hover {
+
+  background: rgba(76, 215, 255, 0.08);
+}
+
+
+/* =========================================================
+   15. TABLE ALIGNMENT
+========================================================= */
+
+/* Date */
 .report-table th:nth-child(1),
-.report-table td:nth-child(1) { text-align: center; }
+.report-table td:nth-child(1) {
 
+  text-align: center;
+}
+
+/* Fungsi, WKP, Driver */
 .report-table th:nth-child(2),
 .report-table td:nth-child(2),
 .report-table th:nth-child(3),
 .report-table td:nth-child(3),
 .report-table th:nth-child(4),
-.report-table td:nth-child(4) { text-align: left; }
+.report-table td:nth-child(4) {
 
-.report-table th:nth-child(5),
-.report-table td:nth-child(5),
-.report-table th:nth-child(6),
-.report-table td:nth-child(6) { text-align: right; }
-
-/* Kolom ke-7 (Foto KM) — rata tengah */
-.report-table th:nth-child(7),
-.report-table td:nth-child(7) { text-align: center; }
-
-/* Thumbnail foto KM */
-.foto-km-thumb {
-  display: inline-block;
-  width: 52px;
-  height: 38px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid rgba(76, 215, 255, 0.4);
-  box-shadow: 0 0 6px rgba(76, 215, 255, 0.2);
-  cursor: pointer;
-  transition: transform 0.15s;
+  text-align: left;
 }
 
-.foto-km-thumb:hover { transform: scale(1.08); }
+/* QTY */
+.report-table th:nth-child(5),
+.report-table td:nth-child(5) {
+
+  text-align: right;
+}
+
+/* Real Perjalanan */
+.report-table th:nth-child(6),
+.report-table td:nth-child(6) {
+
+  text-align: right;
+}
+
+/* Foto KM */
+.report-table th:nth-child(7),
+.report-table td:nth-child(7) {
+
+  text-align: center;
+}
 
 
 /* =========================================================
-   11. RESPONSIVE
+   16. FOTO KM THUMBNAIL
 ========================================================= */
-@media (max-width: 1200px) {
-  .content-grid { grid-template-columns: 1fr 1fr; }
-  .right-frame  { grid-column: 1 / -1; min-height: 400px; }
+
+.foto-km-thumb {
+
+  width: 52px;
+
+  height: 38px;
+
+  object-fit: cover;
+
+  border-radius: 5px;
+
+  border: 1px solid rgba(76, 215, 255, 0.4);
+
+  box-shadow:
+    0 0 6px rgba(76, 215, 255, 0.2);
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  display: inline-block;
 }
 
+.foto-km-thumb:hover {
+
+  transform: scale(1.1);
+
+  box-shadow:
+    0 0 12px rgba(76, 215, 255, 0.5);
+}
+
+
+/* =========================================================
+   17. RESPONSIVE - LAPTOP KECIL
+========================================================= */
+
+@media (max-width: 1400px) {
+
+  .dashboard {
+
+    padding: 12px;
+
+    gap: 12px;
+  }
+
+  .content-grid {
+
+    gap: 12px;
+
+    grid-template-columns:
+      minmax(0, 27fr)
+      minmax(0, 36fr)
+      minmax(0, 37fr);
+  }
+
+  .left-frame,
+  .right-frame {
+
+    padding: 12px;
+  }
+
+  .driver-list {
+
+    gap: 10px;
+  }
+
+  .driver-card {
+
+    padding: 8px;
+
+    gap: 8px;
+  }
+
+  .info-item {
+
+    padding: 5px 7px;
+  }
+
+  .search-panel {
+
+    padding: 12px;
+
+    gap: 9px;
+  }
+
+  .date-fields {
+
+    gap: 5px;
+  }
+
+  .report-table th,
+  .report-table td {
+
+    padding: 10px 8px;
+
+    font-size: 11px;
+  }
+}
+
+
+/* =========================================================
+   18. RESPONSIVE - TABLET / LAYAR SEDANG
+========================================================= */
+
+@media (max-width: 1100px) {
+
+  .dashboard {
+
+    height: auto;
+
+    min-height: 100vh;
+
+    overflow: visible;
+  }
+
+  .content-grid {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    grid-template-rows: auto auto;
+
+    gap: 15px;
+  }
+
+  .left-frame {
+
+    min-height: 620px;
+  }
+
+  .center-column {
+
+    min-height: 620px;
+  }
+
+  .right-frame {
+
+    grid-column: 1 / -1;
+
+    min-height: 450px;
+  }
+
+  .driver-card {
+
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+
+  .info-item {
+
+    font-size: 12px;
+  }
+
+  .total-bbm,
+  .schedule {
+
+    font-size: 11px;
+  }
+
+}
+
+
+/* =========================================================
+   19. RESPONSIVE - MOBILE
+========================================================= */
+
 @media (max-width: 768px) {
-  .dashboard    { height: auto; }
-  .content-grid { display: flex; flex-direction: column; }
+
+  body {
+
+    background-attachment: scroll;
+  }
+
+  .dashboard {
+
+    height: auto;
+
+    min-height: 100vh;
+
+    padding: 10px;
+
+    gap: 12px;
+
+    overflow: visible;
+  }
+
+  /* Header */
 
   .top-header {
-    flex-direction: column;
+
     height: auto;
-    padding: 20px;
-    gap: 15px;
+
+    min-height: 100px;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    padding: 18px 12px;
+
+    gap: 12px;
+
     text-align: center;
   }
 
-  .center-top    { grid-template-columns: 1fr; min-height: auto; }
-  .driver-card   { grid-template-columns: 80px 1fr; }
-  .center-column { grid-template-rows: auto auto auto; }
+  .top-header h2 {
 
-  .chart-panel,
-  .map-container { min-height: 250px; }
+    font-size: 15px;
+
+    line-height: 1.5;
+
+    letter-spacing: 0.8px;
+  }
+
+  .download-btn {
+
+    width: 100%;
+
+    max-width: 220px;
+  }
+
+  /* Main grid */
+
+  .content-grid {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+  }
+
+  /* Driver panel */
+
+  .left-frame {
+
+    height: auto;
+
+    min-height: 570px;
+
+    padding: 12px;
+  }
+
+  .driver-list {
+
+    grid-template-rows: repeat(3, minmax(165px, auto));
+
+    gap: 12px;
+  }
+
+  .driver-card {
+
+    grid-template-columns: 95px minmax(0, 1fr);
+
+    min-height: 165px;
+
+    padding: 10px;
+  }
+
+  .info-item {
+
+    font-size: 11px;
+  }
+
+  .total-bbm,
+  .schedule {
+
+    font-size: 10px;
+  }
+
+  /* Center */
+
+  .center-column {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+    min-height: auto;
+  }
+
+  .center-top {
+
+    display: grid;
+
+    grid-template-columns: 1fr;
+
+    gap: 12px;
+  }
+
+  .search-panel {
+
+    min-height: 190px;
+
+    padding: 15px;
+  }
+
+  .input-3d {
+
+    height: 40px;
+  }
+
+  .search-btn {
+
+    min-height: 40px;
+  }
+
+  .vehicle-panel {
+
+    height: 220px;
+
+    min-height: 220px;
+  }
+
+  /* Chart */
+
+  .chart-panel {
+
+    height: 300px;
+
+    min-height: 300px;
+
+    padding: 14px;
+  }
+
+  .chart-panel h3 {
+
+    font-size: 13px;
+  }
+
+  /* Map */
+
+  .map-container {
+
+    height: 220px;
+
+    min-height: 220px;
+  }
+
+  /* Table */
+
+  .right-frame {
+
+    min-height: 450px;
+
+    height: 450px;
+
+    padding: 12px;
+  }
+
+  .report-table {
+
+    min-width: 600px;
+  }
+
+  .report-table th,
+  .report-table td {
+
+    padding: 10px;
+
+    font-size: 11px;
+  }
+
 }
+
+
+/* =========================================================
+   20. RESPONSIVE - MOBILE KECIL
+========================================================= */
+
+@media (max-width: 420px) {
+
+  .top-header h2 {
+
+    font-size: 13px;
+  }
+
+  .driver-card {
+
+    grid-template-columns: 80px minmax(0, 1fr);
+
+    gap: 8px;
+
+    padding: 8px;
+  }
+
+  .driver-photo span {
+
+    font-size: 9px;
+  }
+
+  .info-item {
+
+    font-size: 10px;
+
+    padding: 5px;
+  }
+
+  .total-bbm,
+  .schedule {
+
+    font-size: 9px;
+
+    padding: 5px 3px;
+  }
+
+  .date-fields {
+
+    flex-direction: column;
+  }
+
+  .date-fields input {
+
+    width: 100%;
+  }
+
+  .search-panel {
+
+    min-height: 235px;
+  }
+
+}
+
+
+/* =========================================================
+   21. ACCESSIBILITY & TRANSITION
+========================================================= */
+
+button,
+input,
+select {
+
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+
+  outline: 2px solid var(--cyan-glow);
+
+  outline-offset: 3px;
+}
+
+::selection {
+
+  background: rgba(76, 215, 255, 0.35);
+
+  color: #fff;
+}
+
+
+/* =========================================================
+   END OF STYLE.CSS
+========================================================= */
