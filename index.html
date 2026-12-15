@@ -91,12 +91,12 @@
           <!-- FILTER -->
           <div class="search-panel glass-panel-3d">
             <select id="nopol" class="input-3d">
-              <option value="">Pilih KRP-Nopol</option>    
-              <option>JBI-02 BH 1127 YV </option>
+              <option value="">Pilih KRP-Nopol</option>
+              <option>JBI-02 BH 1127 YV</option>
               <option>JBI-03 BH 1126 YV</option>
-              <option>JBI-04 BH 1125 YV</option>         
+              <option>JBI-04 BH 1125 YV</option>
               <option>JBI-10 BH 8587 NA</option>
-              <option>JBI-11 BH 8583 NA</option> 
+              <option>JBI-11 BH 8583 NA</option>
               <option>JBI-12 BH 8632 NA</option>
               <option>JBI-36 BH 8611 NA</option>
               <option>JBI-37 BH 8630 NA</option>
@@ -108,20 +108,14 @@
               <option>JBI-43 BH 8568 NA</option>
               <option>JBI-44 BH 8617 NA</option>
               <option>JBI-45 BH 8633 NA</option>
+              <option>JBI-60 BH 8616 NA</option>
               <option>JBI-54 BH 8575 NA</option>
               <option>JBI-55 BH 8564 NA</option>
               <option>JBI-56 BH 8580 NA</option>
               <option>JBI-57 BH 8573 NA</option>
               <option>JBI-58 BH 8569 NA</option>
               <option>JBI-59 BH 8624 NA</option>
-              <option>JBI-60 BH 8616 NA</option>
               <option>JBI-61 BH 8584 NA</option>
-              <option>PHR1-19 BH 8706 MZ </option>
-              <option>PHR1-20 BH 8708 MZ </option>
-              <option>PHR1-21 BH 8707 MZ </option>
-              <option>PHR1-24 BH 9176 AE </option>
-              <option>PHR1-25 BH 9175 AE </option>
-              <option>PHR1-26 BH 9174 AE </option>
             </select>
             <div class="date-fields">
               <input type="date" id="tanggal1" class="input-3d" aria-label="Tanggal mulai">
@@ -143,6 +137,10 @@
             <canvas id="bbmChart"></canvas>
           </div>
         </div>
+
+        <div class="map-container">
+          <img id="miniMap" src="" alt="Peta Alokasi kendaraan">
+        </div>
       </section>
 
       <!-- PANEL KANAN - TABEL BBM -->
@@ -157,6 +155,7 @@
                 <th>Driver</th>
                 <th>QTY (L)</th>
                 <th>Real Perjalanan</th>
+                <th>Foto KM</th>
               </tr>
             </thead>
             <tbody id="reportBody">
@@ -168,6 +167,8 @@
 
     </main>
   </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
