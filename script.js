@@ -1,8 +1,3 @@
-/* =====================================================
-   KONFIGURASI & STATE
-===================================================== */
-const API_REPORT =
-  "https://script.google.com/macros/s/AKfycbwjtytxeYgaHbdowGoX7FpgBHheFt5jM-jP5N71CUdFgK74PoY68gepkZQx2rvHnRiNUw/exec";
 
 const SUPABASE_URL = "https://nwtwluzbgsjdobjywest.supabase.co";
 
@@ -226,26 +221,62 @@ const angka = (val) => {
   return isFinite(num) ? num : 0;
 };
 
-/* === DIPERBARUI: Mendukung Link Google Drive & GitHub === */
+
+/* =====================================================
+   NORMALISASI FOTO
+   GOOGLE DRIVE → GOOGLEUSERCONTENT
+   GITHUB → RAW GITHUB
+===================================================== */
+
 const normalisasiFoto = (url) => {
-  if (!url) return "";
-  url = String(url).trim();
-  
-  // 1. Perbaikan untuk link GitHub
-  if (url.includes("github.com") && url.includes("/blob/")) {
-    url = url.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/");
-  }
-  
-  // 2. Perbaikan untuk link Google Drive
-  if (url.includes("drive.google.com") || url.includes("docs.google.com")) {
-    const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (match && match[1]) {
-      return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+
+    if (!url) return "";
+
+    url = String(url).trim();
+
+    // 1. GOOGLE DRIVE / GOOGLE USERCONTENT
+    if (
+        url.includes("drive.google.com") ||
+        url.includes("docs.google.com") ||
+        url.includes("lh3.googleusercontent.com")
+    ) {
+
+        let fileId = "";
+
+        // Format Google Drive: /file/d/ID/view
+        let match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+
+        // Format Google Drive: ?id=ID
+        if (!match) {
+            match = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        }
+
+        // Format thumbnail Google Drive
+        if (!match) {
+            match = url.match(/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+        }
+
+        if (match && match[1]) {
+            fileId = match[1];
+
+            return `https://lh3.googleusercontent.com/d/${fileId}=w1000`;
+        }
+
+        // Jika ID tidak ditemukan, jangan mengubah URL
+        return url;
     }
-  }
-  
-  return url;
+
+    // 2. GITHUB
+    if (url.includes("github.com") && url.includes("/blob/")) {
+
+        url = url
+            .replace("github.com", "raw.githubusercontent.com")
+            .replace("/blob/", "/");
+    }
+
+    return url;
 };
+
 
 /* === DIPERBARUI: Deteksi Otomatis Nama Kolom Foto KM === */
 const ambilFotoKM = (row) => {
