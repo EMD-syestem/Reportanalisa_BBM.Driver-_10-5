@@ -29,6 +29,7 @@ const gambarLokasi = {
   "SKB": "https://github.com/EMD-syestem/MNT-Projek--indoper/blob/main/SKB.png?raw=true",
   "SUNGAI GELAM": "https://github.com/EMD-syestem/MNT-Projek--indoper/blob/main/sgc.png?raw=true",
   "TEMPINO": "https://github.com/EMD-syestem/MNT-Projek--indoper/blob/main/tempino.png?raw=true",
+  "SETITI": "https://github.com/EMD-syestem/MNT-Projek--indoper/blob/main/setiti.png?raw=true",
   "DEFAULT": "https://raw.githubusercontent.com/EMD-syestem/MNT-Projek--indoper/main/web.jpg"
 };
 
